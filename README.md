@@ -1,5 +1,7 @@
 # KapiBoard
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [KapiBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapiboard/)
+
 **Tablice do lekcji w przeglądarce.** Bez instalacji, konta i internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
 
 ## KapiBoard: najprostsza tablica
@@ -30,6 +32,8 @@ Każda ma wszystko, co KapiBoard, oraz szufladę z narzędziami przedmiotu. Trzy
 | [Informatyka](informatyka/) | schematy blokowe krok po kroku, animacje algorytmów, bloki kodu, kolory i piksele |
 | [Języki](jezyki/) | części mowy i zdania, luki, pary, karty słówek z nagraniem, pisanie po śladzie |
 | [Ekonomia](ekonomia/) | arkusz z formułami, popyt i podaż, odsetki, budżet, kanban i listy kontrolne |
+
+Opisy tablic ze zrzutami ekranu i wskazówkami dla nauczycieli: [Matematyka](https://cappysoft.pl/2026/12/22/kapiboard-matematyka/) · [Fizyka](https://cappysoft.pl/2026/12/22/kapiboard-fizyka/) · [Chemia](https://cappysoft.pl/2026/12/22/kapiboard-chemia/) · [Biologia](https://cappysoft.pl/2026/12/22/kapiboard-biologia/) · [Geografia](https://cappysoft.pl/2026/12/22/kapiboard-geografia/) · [Historia](https://cappysoft.pl/2026/12/22/kapiboard-historia/) · [Informatyka](https://cappysoft.pl/2026/12/22/kapiboard-informatyka/) · [Języki](https://cappysoft.pl/2026/12/22/kapiboard-jezyki/) · [Ekonomia](https://cappysoft.pl/2026/12/22/kapiboard-ekonomia/).
 
 ## Dla programistów
 
