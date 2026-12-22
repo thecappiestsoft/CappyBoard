@@ -1,6 +1,6 @@
 # KapiBoard
 
-**Tablice do lekcji w przeglądarce.** Bez instalacji, konta i internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
+**Tablice do lekcji w przeglądarce.** Bez instalacji i konta, działają też bez internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
 
 ## KapiBoard: najprostsza tablica
 
@@ -13,7 +13,18 @@
 - Zapis w przeglądarce, plik `.kapiboard`, eksport PNG, druk i PDF.
 - Tryb tablicy szkolnej z dużymi przyciskami.
 
-Nic nie trafia na serwer.
+Bez pokoju nic nie wychodzi z przeglądarki.
+
+## Wspólna tablica (pokój)
+
+W każdej tablicy przycisk „Udostępnij lub dołącz” otwiera pokój: uczniowie dołączają kodem, linkiem albo kodem QR, bez kont.
+
+- Domyślnie uczniowie tylko oglądają. Prawo rysowania dostają wszyscy albo wybrane osoby.
+- Materiały nauczyciela są zablokowane, a każdy zmienia i cofa tylko własne rysunki. Blokadę można wyłączyć.
+- Uczeń dostaje tylko to, co jest odsłonięte: domyślnie bieżącą stronę, bez elementów pod zasłoną. Elementy przedmiotowe (np. ćwiczenia) idą jako obraz, więc poprawne odpowiedzi zostają u nauczyciela. Przykrycie innym elementem niczego nie ukrywa: użyj zasłony.
+- Kto dołączy później, dostaje całą tablicę. Po zerwaniu połączenia pokój wraca sam, a tablica działa cały czas.
+- Uczeń nie klika w elementy przedmiotowe, a animacje widzi mniej więcej raz na sekundę. Linijka, kątomierz, dźwięk i minutnik zostają tylko na ekranie nauczyciela.
+- Pokój potrzebuje internetu. Treść jest szyfrowana i idzie bezpośrednio między urządzeniami albo przez publiczny przekaźnik, który jej nie odczyta.
 
 ## Tablice przedmiotowe
 
@@ -34,8 +45,9 @@ Każda ma wszystko, co KapiBoard, oraz szufladę z narzędziami przedmiotu. Trzy
 ## Dla programistów
 
 - `js/core.js` – dokument, geometria, historia i pliki, `js/render.js` – rysowanie i tła, `js/store.js` – zapis, `js/ui.js` – klocki interfejsu, `js/app.js` – obsługa tablicy
+- `js/pokoj.js` – wspólna tablica: co wychodzi do uczniów i co mogą zmienić, `js/kapi-room.js` – niezmieniona kopia modułu KapiRoom
 - `js/mod/` – moduły używane przez kilka przedmiotów
-- `node tools/test.js` – testy
+- `node tools/test.js` – testy, `node tools/pokoj-browser.js` – wspólna tablica na kilku kartach (potrzebny Chrome lub Edge, bez internetu)
 - `node tools/bundle.js` – wersje w jednym pliku w `dist/`
 - [Jak dodać tablicę przedmiotową](docs/07-modul-przedmiotu.md)
 

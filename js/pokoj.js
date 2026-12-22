@@ -84,11 +84,11 @@
     r.setEditGuard((who, ch) => { const [, p, e] = String(ch.key).split(':'), own = ch.type === 'set' && !ch.old ? r.doc.entries().filter(([k, v]) => v && v.by === who.id).length : 0; return R.allow(ch, { by: who.id, protect: opt.protect, pages, cover: A.cover(), count: own, hidden: () => !!find(p, e)[1] }); });
     /* zmiany uczniów: wchodzą do projektu i do całej historii, więc „Cofnij” nauczyciela ich nie rusza */
     function take() {
-      if (!inq.size) return; const by = new Map();
+      if (!inq.size) return; const by = new Map(), of = p => { const pid = R.kid(p.id); return e => { const z = Z.get(`e:${pid}:${R.kid(e.id)}`); return z == null ? 1 / 0 : z; }; }; for (const p of A.doc.pages) if (pages.has(R.kid(p.id))) R.order(p.els.map(e => `e:${R.kid(p.id)}:${R.kid(e.id)}`), Z);
       for (const key of inq) { const [, pid, eid] = key.split(':'), v = r.doc.get(key), [p, cur] = find(pid, eid), was = pub.get(key); if (!p) continue; if (cur && was && was.e !== cur) { was.json = ''; continue; } inks.delete(eid);
         if (!by.has(p.id)) by.set(p.id, new Map()); if (!v) { if (cur) by.get(p.id).set(cur.id, null); pub.delete(key); Z.delete(key); continue; }
         const c = R.clean(v), n = { ...cur || {} }; for (const f of FIELDS[c.type]) delete n[f]; Object.assign(n, c, { id: cur ? cur.id : eid }); if (v.by) n.by = v.by; by.get(p.id).set(n.id, n); Z.set(key, v.z); pub.set(key, { e: n, json: JSON.stringify(v) }); }
-      inq.clear(); A.rebase(p => { const ch = by.get(p.id); if (!ch) return p; const els = R.merge(p.els, ch); return els === p.els ? p : { ...p, els }; });
+      inq.clear(); A.rebase(p => { const ch = by.get(p.id); if (!ch) return p; const els = R.merge(p.els, ch, of(p)); return els === p.els ? p : { ...p, els }; });
     }
     function asset(id) {
       const src = A.doc.assets[id]; if (!src) return ''; let x = enc.get(id); if (x && x.src === src) return x.out; x = { src, out: '' }; enc.set(id, x);
@@ -161,7 +161,7 @@
     function push() {
       clearTimeout(timer); timer = 0; if (!can || over) return; const ops = {}; let n = 0, top = 0;
       for (const p of A.doc.pages) { const m = K0(p.id), seen = new Set(); for (const e of m.values()) top = Math.max(top, ord(e));
-        for (const e of p.els) { seen.add(e.id); if (m.get(e.id) === e) continue; const key = `e:${p.id}:${e.id}`, old = r.doc.get(key), v = R.clean(e); if (!v) continue; v.z = old ? old.z : Math.floor(++top); const by = old ? old.by : r.id; if (by) v.by = by; zOf.set(e, v.z); m.set(e.id, e); ops[key] = v; n++; }
+        for (const e of p.els) { seen.add(e.id); if (m.get(e.id) === e) continue; const key = `e:${p.id}:${e.id}`, old = r.doc.get(key), v = R.clean(e); if (!v) continue; v.z = old ? old.z : zOf.has(e) ? ord(e) : Math.floor(++top); const by = old ? old.by : r.id; if (by) v.by = by; zOf.set(e, v.z); m.set(e.id, e); ops[key] = v; n++; }
         for (const id of m.keys()) if (!seen.has(id)) { m.delete(id); ops[`e:${p.id}:${id}`] = null; n++; } }
       if (n && r.doc.update(ops) === false) build();
     }
@@ -171,7 +171,7 @@
       if (JSON.stringify(old.pages) !== JSON.stringify(st.pages)) { const bg = new Map(st.pages.map(p => [p.id, background(p)])); A.rebase(p => bg.has(p.id) ? { ...p, bg: bg.get(p.id) } : p); } if (old.title !== st.title) A.topUI(); if (JSON.stringify(old.cover) !== JSON.stringify(st.cover)) A.redraw(); aim(); });
     r.on('me', () => { const now = r.me.role === 'edit'; if (now === can) return; can = now; A.setGuest({ can }); build(); KB.toast(can ? 'Możesz teraz rysować na tablicy.|You can draw on the board now.' : 'Teraz tylko oglądasz tablicę.|You can only watch the board now.'); });
     r.on('refused', e => { if (Date.now() - refusedAt < 1500) return; refusedAt = Date.now(); KB.toast(WHY[e.detail] || K.errorText(e, KB.lang)); });
-    r.on('progress', p => { const now = Date.now(); if (p.parts > 8 && now - got > 400) { got = now; KB.toast(p.part < p.parts ? L('Pobieram tablicę: |Loading the board: ') + Math.round(100 * p.part / p.parts) + '%' : 'Tablica pobrana.|Board loaded.', 1500); } });
+    r.on('progress', p => { const now = Date.now(); if (p.parts > 8 && (now - got > 400 || p.part >= p.parts)) { got = now; KB.toast(p.part < p.parts ? L('Pobieram tablicę: |Loading the board: ') + Math.round(100 * p.part / p.parts) + '%' : 'Tablica pobrana.|Board loaded.', 1500); } });
     r.on('cast', m => { const d = m.data; if (m.type === 'laser' && d && isFinite(d.x) && isFinite(d.y) && d.p === A.page.id) A.point(d.x, d.y); else if (/^ink/.test(m.type)) { if (m.type === 'ink.' + r.id) return; const i = R.inkOk(d); if (i && !r.doc.has(`e:${i.p}:${i.i}`)) inkIn(i); } });
     r.on('status', s => { if (['ended', 'kicked', 'replaced', 'left'].includes(s)) end(s); A.topUI(); });
     function end(s) { over = s; if (can) { can = false; A.setGuest({ can: false }); } if (s === 'left') return; const d = KB.dialog('Pokój|Room', [h('p', {}, K.errorText(s, KB.lang)), h('p', {}, L('Możesz jeszcze obejrzeć tablicę albo wrócić do swojej.|You can still look at the board or go back to your own.')), h('div', { class: 'row end' }, h('button', { type: 'button', class: 'b txt', onclick: () => d.close() }, L('Obejrzyj|Keep looking')), h('button', { type: 'button', class: 'b txt main', onclick: home }, L('Wróć do swojej tablicy|Back to my board')))], { class: 'small' }); }
@@ -179,7 +179,7 @@
     KB.sync = {
       touch: () => { if (!timer && can) timer = setTimeout(push, 100); }, title: () => st.title, moved: () => { if (follow) { follow = false; clearTimeout(later); A.topUI(); } }, draw: drawInks, ink: (l, p) => { if (can) ink(() => r.cast('ink', R.ink(l, p))); },
       under(c, v, k) { const q = st.cover; if (!q || over) return; c.setTransform(k * v.z, 0, 0, k * v.z, -v.x * v.z * k, -v.y * v.z * k); c.fillStyle = '#2b3036'; c.fillRect(q.x, q.y, q.w, q.h); c.setTransform(1, 0, 0, 1, 0, 0); },
-      bar: () => [h('span', { class: 'live' + (r.status === 'connected' ? '' : ' off'), role: 'status' }, L(over ? 'Pokój zamknięty|Room closed' : r.status !== 'connected' ? 'Łączę ponownie…|Reconnecting…' : can ? 'Rysujesz wspólnie|Drawing together' : 'Oglądasz|Watching')), !follow && !over && btn('eye', 'Podążaj za nauczycielem|Follow the teacher', () => { follow = true; aim(); A.topUI(); }, { text: L('Podążaj|Follow') }), btn('exit', 'Opuść pokój|Leave the room', async () => { if (over || await KB.ask('Opuścić pokój?|Leave the room?', 'Wrócisz do swojej tablicy. Możesz dołączyć ponownie tym samym kodem.|You will go back to your own board. You can join again with the same code.', 'Opuść|Leave')) home(); })].filter(Boolean)
+      bar: () => [h('span', { class: 'live' + (r.status === 'connected' ? '' : ' off'), role: 'status' }, L(over ? 'Pokój zamknięty|Room closed' : r.status !== 'connected' ? 'Łączę ponownie…|Reconnecting…' : can ? 'Rysujesz|Drawing' : 'Oglądasz|Watching')), !follow && !over && btn('eye', 'Podążaj za nauczycielem|Follow the teacher', () => { follow = true; aim(); A.topUI(); }, { text: L('Podążaj|Follow') }), btn('exit', 'Opuść pokój|Leave the room', async () => { if (over || await KB.ask('Opuścić pokój?|Leave the room?', 'Wrócisz do swojej tablicy. Możesz dołączyć ponownie tym samym kodem.|You will go back to your own board. You can join again with the same code.', 'Opuść|Leave')) home(); })].filter(Boolean)
     };
     try { if (/kr=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch { /* plik z dysku */ }
     A.setGuest({ can }); if (st && st.pages) build(); else { st = { pages: [{ id: 'x', name: '', bg: { type: 'white' } }], cur: 'x', title: '', protect: true }; build(); }
@@ -187,9 +187,9 @@
 
   /* ================= okna ================= */
   const slot = () => h('div', { class: 'kr' }), joinForm = (el, d) => K.ui.join(el, options(), { lang: KB.lang, nick: false, onJoin: async r => { d.close(); await A.flush(); guestStart(r); } });
-  async function create(b, err) { b.disabled = true; b.textContent = L('Otwieram pokój…|Opening the room…'); try { const r = await K.create(options()); if (shown) shown.close(); hostStart(r); dialog(); } catch (e) { b.disabled = false; b.textContent = L('Udostępnij tę tablicę|Share this board'); err.textContent = K.errorText(e, KB.lang); } }
+  async function create(b, err) { b.disabled = true; b.textContent = L('Otwieram pokój…|Opening the room…'); try { const r = await K.create(options()); const old = shown; shown = null; if (old) old.close(); hostStart(r); dialog(); } catch (e) { b.disabled = false; b.textContent = L('Udostępnij tę tablicę|Share this board'); err.textContent = K.errorText(e, KB.lang); } }
   function dialog() {
-    if (guest || shown) return; const off = [], box = h('div'), d = shown = KB.dialog('Wspólna tablica|Shared board', box, { onclose: () => { off.forEach(f => f()); shown = null; } });
+    if (guest || shown) return; const off = [], box = h('div'), d = shown = KB.dialog('Wspólna tablica|Shared board', box, { onclose: () => { off.forEach(f => f()); if (shown === d) shown = null; } });
     if (!host) { const err = h('p', { class: 'bad', role: 'alert' }), b = h('button', { type: 'button', class: 'b txt main', onclick: () => create(b, err) }, L('Udostępnij tę tablicę|Share this board')), j = slot(); box.append(h('p', {}, L('Uczniowie dołączą kodem, linkiem albo kodem QR i zobaczą Twoją tablicę na swoich urządzeniach. Domyślnie tylko oglądają.|Students join with a code, a link or a QR code and see your board on their devices. By default they only watch.')), h('div', { class: 'row' }, b), err, h('h3', {}, L('Dołącz do cudzej tablicy|Join someone else’s board')), j); joinForm(j, d); b.focus(); return; }
     const p = slot(), u = slot(), chk = (t, on, f) => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: on, onchange: e => f(e.target.checked) }), L(t)), a = K.ui.host(p, room, { lang: KB.lang }), b = K.ui.people(u, room, { lang: KB.lang, roles: true }); off.push(() => a.destroy(), () => b.destroy());
     box.append(p, h('h3', {}, L('Co mogą uczniowie|What students can do')), chk('Wszyscy mogą rysować|Everyone can draw', room.defaultRole === 'edit', v => host.everyone(v)), chk('Każdy zmienia tylko własne rysunki (materiały nauczyciela są zablokowane)|Everyone changes only their own drawings (the teacher’s materials are locked)', host.opt.protect, v => host.set('protect', v)),

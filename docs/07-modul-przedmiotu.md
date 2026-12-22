@@ -50,3 +50,11 @@ W `KB.start` ustaw `fold: true` i `short: 'Fizyka|Physics'`. Silnik doda wtedy p
 - Bez `eval` i `new Function`, także przy wzorach.
 - Obliczenia w osobnym pliku działającym w Node, z testami w `tools/test-<folder>.js` (`module.exports = (ok, KB) => { … }`).
 - Tylko działające przyciski. Rzeczy na później nie pojawiają się w interfejsie.
+
+## Wspólna tablica
+
+`js/pokoj.js` działa w każdej tablicy bez zmian w module. Element przedmiotowy idzie do uczniów jako obraz tego, co narysuje `draw`, więc:
+
+- `draw` rysuje tylko to, co wolno teraz zobaczyć, a dane odpowiedzi zostają w elemencie,
+- gdy wygląd zmienia się bez zmiany elementu (animacja, krok, zaznaczona odpowiedź), wywołaj `app.redraw()`,
+- to, co jest elementem HTML nad tablicą, a nie rysunkiem, u uczniów się nie pojawi.
