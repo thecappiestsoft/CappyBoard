@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KapiBoard Historia – oś czasu i WOS na tablicy</title>
+  <meta name="description" content="KapiBoard Historia – tablica do historii i WOS: oś czasu z datami p.n.e., układanie chronologii, przyczyny i skutki, trójpodział władzy i droga ustawy. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
+  <meta name="theme-color" content="#8c2340">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../css/board.css">
+  <style>
+    .hs .hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;background:var(--pn);border-bottom:3px solid var(--ac)}
+    .hs section{padding:4px 14px 12px;border-bottom:1px solid var(--ln)}
+    .hs h2{font-size:1rem;margin:10px 0 6px}
+    .hs p{margin:6px 0;font-size:.92rem}
+    .hs .row{margin:6px 0}
+    .hs .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+    .hs .grid .b{white-space:normal;padding:6px 8px;line-height:1.2}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <script src="../js/core.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/mod/os-czasu.js"></script>
+  <script src="../js/mod/diagram.js"></script>
+  <script src="modul.js"></script>
+  <script>KB.start({ id: 'historia', name: 'KapiBoard Historia|KapiBoard History', tagline: 'tablica do historii i WOS|a history and civics board', accent: '#8c2340', accentDark: '#f2a3b5', icon: null, levels: true, fold: true, short: 'Historia i WOS|History and civics', sw: '../sw.js', drawer: KapiHistoria.drawer });</script>
+</body>
+</html>

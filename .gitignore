@@ -1,0 +1,6 @@
+.claude/
+node_modules/
+
+# Robocze notatki projektu zostają lokalnie
+docs/*
+!docs/07-modul-przedmiotu.md

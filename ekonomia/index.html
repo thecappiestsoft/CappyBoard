@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KapiBoard Ekonomia – tablica do ekonomii i przedmiotów zawodowych</title>
+  <meta name="description" content="KapiBoard Ekonomia – tablica interaktywna w przeglądarce: arkusz z formułami i wykresem, popyt i podaż, odsetki, SWOT, Kanban i listy kontrolne. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
+  <meta name="theme-color" content="#7a5200">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../css/board.css">
+  <style>
+    .ek{padding:4px 12px 20px}.ek h2{font-size:1rem;margin:16px 0 8px}.ek section+section{border-top:1px solid var(--ln)}
+    .ek .grid{display:grid;gap:6px}.ek .grid .b{justify-content:flex-start;text-align:left;padding:6px 12px}
+    .ek .mu{color:var(--mu);font-size:.88rem;margin:8px 0 0}.ek-2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+    .ek-f{display:grid;gap:2px;margin:8px 0;font-size:.9rem;align-content:end}.ek-f>span{display:flex;gap:6px;align-items:center}
+    .ek-in{min-width:0;width:100%;height:var(--b);border:1px solid var(--mu);border-radius:8px;background:var(--bg);color:var(--tx);padding:6px 10px;font:inherit}.ek-in[aria-invalid=true]{outline:2px solid #c33}
+    .ek-pan{position:absolute;right:12px;top:12px;width:min(290px,calc(100% - 24px));max-height:calc(100% - 90px);overflow:auto;background:var(--pn);color:var(--tx);border:2px solid var(--ac);border-radius:16px;box-shadow:0 4px 18px #0003;padding:4px 12px 10px}
+    .ek-pan header{display:flex;align-items:center;justify-content:space-between;cursor:move;touch-action:none;user-select:none}
+    .ek-sl{display:block;margin:4px 0}.ek-sl span{display:flex;justify-content:space-between;gap:8px}.ek-sl input{width:100%;height:32px;accent-color:var(--ac)}.ek-sl output{font-weight:700}
+    .ek-ev{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}.ek-ev .b{padding:4px 8px}.ek-out{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    @media(max-width:640px){.ek-pan{top:auto;bottom:70px;right:8px;max-height:46%}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <script src="../js/core.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/mod/arkusz.js"></script>
+  <script src="../js/mod/kanban.js"></script>
+  <script src="../js/mod/diagram.js"></script>
+  <script src="eko.js"></script>
+  <script src="modul.js"></script>
+  <script>KB.start({ id: 'ekonomia', name: 'KapiBoard Ekonomia|KapiBoard Economics', short: 'Ekonomia|Economics', tagline: 'tablica do ekonomii i przedmiotów zawodowych|a board for economics and vocational subjects', accent: '#7a5200', accentDark: '#e8b84a', icon: null, fold: true, levels: true, sw: '../sw.js', drawer: KapiEkonomia.drawer });</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KapiBoard Biologia – tablica do lekcji biologii i przyrody</title>
+  <meta name="description" content="KapiBoard Biologia – tablica interaktywna w przeglądarce: ilustracje do podpisywania, kwadrat Punnetta, sieci pokarmowe i cykle życia. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
+  <meta name="theme-color" content="#2f7d2b">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../css/board.css">
+</head>
+<body>
+  <div id="app"></div>
+  <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <script src="../js/core.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/mod/diagram.js"></script>
+  <script src="../js/mod/cwiczenia.js"></script>
+  <script src="../js/mod/podpisy.js"></script>
+  <script src="rysunki.js"></script>
+  <script src="genetyka.js"></script>
+  <script src="modul.js"></script>
+  <script>KB.start({ id: 'biologia', name: 'KapiBoard Biologia|KapiBoard Biology', tagline: 'tablica do biologii i przyrody|a biology and nature board', accent: '#2f7d2b', accentDark: '#93d98a', icon: null, levels: true, fold: true, short: 'Biologia i przyroda|Biology', sw: '../sw.js', drawer: KapiBiologia.drawer, ondrop: KapiBiologia.ondrop });</script>
+</body>
+</html>
