@@ -4,19 +4,29 @@
   const KB = window.KB, L = KB.L, h = KB.h, btn = KB.btn, $ = s => document.querySelector(s), root = document.documentElement;
   let APP, H, pi = 0, sel = new Set(), tool = 'pen', prevTool = null, W = 1, Ht = 1, dpr = 1, main, ov, mc, oc, stage, live = null, box = null, laser = [], editing = null, clip = null, penSeen = false, act = null, dirty = true, odirty = true, presenting = false, spaceHeld = false, saveT = 0, saving = null, thumbAt = 0, readOnlyStore = false;
   const views = new Map(), ptrs = new Map();
+  /* Pokój (js/pokoj.js): guest = { can } tylko u osoby oglądającej cudzą tablicę, KB.sync = połączenie z pokojem. */
+  let guest = null; const S = (f, ...a) => KB.sync && KB.sync[f] ? KB.sync[f](...a) : undefined;
   const set = Object.assign({ color: 'ink', mark: 'yellow', size: 4, msize: 24, esize: 24, emode: 'obj', shape: 'rect', fill: false, tsize: 28, side: 'left', theme: 'auto', big: false, level: 'mid' }, KB.pref('settings') || {});
   const keep = () => KB.pref('settings', set);
   const doc = () => H.doc, page = () => H.doc.pages[pi], els = () => page().els, selected = () => els().filter(e => sel.has(e.id));
   const dark = () => KB.isDark(page().bg);
   const view = () => { let v = views.get(page().id); if (!v) views.set(page().id, v = fitView(KB.FRAME)); return v; };
   const toWorld = (x, y) => { const v = view(); return [x / v.z + v.x, y / v.z + v.y]; };
-  const redraw = () => { dirty = odirty = true; };
+  const redraw = () => { dirty = odirty = true; S('touch'); };
 
   /* ---------- zmiany dokumentu ---------- */
   const withEls = list => KB.withPage(doc(), pi, { els: list });
   const mapSel = f => withEls(els().map(e => sel.has(e.id) ? f(e) : e));
-  function commit(d) { if (!H.commit(d)) return; changed(); }
-  function changed() { pi = Math.min(pi, doc().pages.length - 1); const ids = new Set(els().map(e => e.id)); for (const i of [...sel]) if (!ids.has(i)) sel.delete(i); redraw(); dockUI(); pagesUI(); topUI(); if (APP.onchange) APP.onchange(KB.app); scheduleSave(); }
+  function commit(d) { if (guest && !guest.can) { H.cancel(); redraw(); return; } if (!H.commit(d)) return; changed(); }
+  function changed() { pi = Math.min(pi, doc().pages.length - 1); const ids = new Set(els().map(e => e.id)); for (const i of [...sel]) if (!ids.has(i)) sel.delete(i); redraw(); dockUI(); pagesUI(); topUI(); if (APP.onchange && !guest) APP.onchange(KB.app); scheduleSave(); }
+  /* Cudza zmiana trafia do bieżącego stanu i do całej historii, więc „Cofnij” dotyczy tylko własnych działań. fp: strona → strona. */
+  function rebase(fp) {
+    const mp = new Map(), md = new Map(), pg = p => { let r = mp.get(p); if (!r) mp.set(p, r = fp(p)); return r; }, f = d => { let r = md.get(d); if (!r) { const pages = d.pages.map(pg); md.set(d, r = pages.some((p, i) => p !== d.pages[i]) ? { ...d, pages } : d); } return r; };
+    if (act && act.base) act.base = fp({ ...page(), els: act.base }).els; H.doc = f(H.doc); H.base = f(H.base); H.past = H.past.map(f); H.future = H.future.map(f);
+    const ids = new Set(els().map(e => e.id)); let gone = false; for (const i of [...sel]) if (!ids.has(i)) { sel.delete(i); gone = true; } redraw(); if (gone) dockUI(); if (!guest) { if (APP.onchange) APP.onchange(KB.app); scheduleSave(); }
+  }
+  function reset(d) { finishEdit(); act = null; live = null; box = null; H.reset(d); pi = Math.min(pi, d.pages.length - 1); sel.clear(); redraw(); topUI(); dockUI(); pagesUI(); }
+  function setGuest(g) { const was = guest; guest = g; finishEdit(); if (g && !(g.can && was && was.can)) setTool(g.can ? 'pen' : 'hand'); build(); }
   /* Element przedmiotowy wstawiany na środek widoku trafia w najbliższe wolne miejsce, a nie na inny element. */
   function place(e) {
     const b = KB.bounds(e), [mx, my] = toWorld(W / 2, Ht / 2), others = els().map(o => KB.pad(KB.bounds(o), 12)), free = (dx, dy) => !others.some(o => KB.overlap(o, { ...b, x: b.x + dx, y: b.y + dy }));
@@ -26,7 +36,7 @@
     if (!best) { const U = KB.union(els().map(KB.bounds)); best = [0, U.y + U.h + 40 - b.y]; }
     return { ...e, x: e.x + best[0], y: e.y + best[1] };
   }
-  function add(list, o = {}) { list = [].concat(list); commit(withEls([...els(), ...list])); if (o.select !== false) { setTool('select'); sel = new Set(list.map(e => e.id)); redraw(); dockUI(); } }
+  function add(list, o = {}) { list = [].concat(list); if (guest) { list = list.filter(e => ['stroke', 'shape', 'text'].includes(e.type)); if (!list.length) return; } commit(withEls([...els(), ...list])); if (o.select !== false) { setTool('select'); sel = new Set(list.map(e => e.id)); redraw(); dockUI(); } }
   const undo = () => { finishEdit(); if (H.undo()) changed(); }, redo = () => { finishEdit(); if (H.redo()) changed(); };
   function removeSel() { const s = selected().filter(e => !e.locked); if (!s.length) return; const ids = new Set(s.map(e => e.id)); commit(withEls(els().filter(e => !ids.has(e.id)))); }
   const expand = ids => { const g = new Set(els().filter(e => ids.has(e.id) && e.group).map(e => e.group)); return new Set(els().filter(e => ids.has(e.id) || e.group && g.has(e.group)).map(e => e.id)); };
@@ -35,9 +45,9 @@
 
   /* ---------- zapis ---------- */
   function status(s) { $('#status').textContent = L(s); }
-  function scheduleSave() { status('Zapisywanie…|Saving…'); clearTimeout(saveT); saveT = setTimeout(save, 700); }
+  function scheduleSave() { if (guest) return; status('Zapisywanie…|Saving…'); clearTimeout(saveT); saveT = setTimeout(save, 700); }
   async function save() {
-    clearTimeout(saveT); if (saving) { await saving; } const d = H.base;
+    clearTimeout(saveT); if (guest) return; if (saving) { await saving; } const d = H.base;
     saving = (async () => { try {
       let th = ''; if (Date.now() - thumbAt > 8000) { try { const p = d.pages[0], a = KB.pageArea(p); th = (await KB.snapshot(d, p, a, { scale: 320 / a.w })).toDataURL('image/jpeg', .7); thumbAt = Date.now(); } catch { th = ''; } }
       const stamped = { ...KB.withPreviews(d), updatedAt: new Date().toISOString() };
@@ -57,15 +67,16 @@
 
   /* ---------- widok ---------- */
   function fitView(a) { const m = Math.min(W, Ht) < 500 ? 8 : 24, z = KB.clamp(Math.min((W - 2 * m) / a.w, (Ht - 2 * m) / a.h), .05, 4); return { x: a.x - (W / z - a.w) / 2, y: a.y - (Ht / z - a.h) / 2, z, auto: a }; }
+  const cover = () => { const c = $('.cover'); if (!c || guest) return null; const s = stage.getBoundingClientRect(), r = c.getBoundingClientRect(), v = view(), B = 1e6, l = r.left - s.left, t = r.top - s.top, x0 = l < 2 ? -B : l / v.z + v.x, y0 = t < 2 ? -B : t / v.z + v.y, x1 = r.right > s.right - 2 ? B : (r.right - s.left) / v.z + v.x, y1 = r.bottom > s.bottom - 2 ? B : (r.bottom - s.top) / v.z + v.y; return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
   const setView = v => { views.set(page().id, v); redraw(); placeEdit(); zoomUI(); };
-  const zoomAt = (x, y, k) => { const v = view(), z = KB.clamp(v.z * k, .05, 16), [wx, wy] = toWorld(x, y); setView({ x: wx - x / z, y: wy - y / z, z }); };
-  const pan = (dx, dy) => { const v = view(); setView({ x: v.x - dx / v.z, y: v.y - dy / v.z, z: v.z }); };
-  const fitAll = () => setView(fitView(KB.pageArea(page())));
+  const zoomAt = (x, y, k) => { S('moved'); const v = view(), z = KB.clamp(v.z * k, .05, 16), [wx, wy] = toWorld(x, y); setView({ x: wx - x / z, y: wy - y / z, z }); };
+  const pan = (dx, dy) => { S('moved'); const v = view(); setView({ x: v.x - dx / v.z, y: v.y - dy / v.z, z: v.z }); };
+  const fitAll = () => { S('moved'); fitPage(); }, fitPage = () => setView(fitView(KB.pageArea(page())));
   function resize() { const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return; const old = view(), cx = old.x + W / old.z / 2, cy = old.y + Ht / old.z / 2, first = W === 1; W = r.width; Ht = r.height; zoomUI(); dpr = Math.min(window.devicePixelRatio || 1, 3); for (const c of [main, ov]) { c.width = Math.round(W * dpr); c.height = Math.round(Ht * dpr); } if (first) views.clear(); else if (old.auto) setView(fitView(old.auto)); else setView({ z: old.z, x: cx - W / old.z / 2, y: cy - Ht / old.z / 2 }); redraw(); }
 
   /* ---------- rysowanie klatki ---------- */
   function frame() {
-    if (dirty) { dirty = false; KB.paint(mc, { doc: doc(), page: page(), view: view(), W, H: Ht, skip: editing && editing.id, k: dpr }); }
+    if (dirty) { dirty = false; KB.paint(mc, { doc: doc(), page: page(), view: view(), W, H: Ht, skip: editing && editing.id, k: dpr }); S('under', mc, view(), dpr); }
     if (odirty || laser.length) { odirty = false; overlay(); }
     requestAnimationFrame(frame);
   }
@@ -80,6 +91,7 @@
   function overlay() {
     const c = oc, v = view(), D = dark(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Ht); const world = () => c.setTransform(dpr * v.z, 0, 0, dpr * v.z, -v.x * v.z * dpr, -v.y * v.z * dpr);
     if (live) { c.save(); world(); if (live.pts) { c.globalAlpha = live.hl ? .45 : 1; c.strokeStyle = c.fillStyle = KB.color(live.color, D); KB.paintStroke(c, live.pts, live.size); } else KB.paintEl(c, live, { doc: doc(), dark: D }); c.restore(); }
+    if (KB.sync) { c.save(); world(); S('draw', c, page(), D); c.restore(); }
     const ac = D ? '#7fd6ff' : '#0a62c9'; c.strokeStyle = ac; c.lineWidth = 1.5; const s = selected();
     if (s.length && !editing) {
       if (s.length > 1) for (const e of s) { const b = KB.bounds(e); c.globalAlpha = .5; c.strokeRect((b.x - v.x) * v.z, (b.y - v.y) * v.z, b.w * v.z, b.h * v.z); c.globalAlpha = 1; }
@@ -103,7 +115,7 @@
     if (act) { if (e.pointerType === 'pen') cancelAct(); else return; }
     const [wx, wy] = toWorld(x, y); let t = tool; if (e.button === 1 || spaceHeld || e.pointerType === 'touch' && penSeen && !['select', 'text'].includes(tool)) t = 'hand'; else if (e.button === 5 || e.buttons & 32) t = 'erase'; else if (e.button === 2) t = 'hand';
     act = { id: e.pointerId, kind: t, pen: e.pointerType === 'pen', x0: x, y0: y, x, y, wx, wy, touch: e.pointerType === 'touch', moved: false, shift: e.shiftKey };
-    if (t === 'pen' || t === 'mark') { sel.clear(); live = { pts: [wx, wy, t === 'mark' ? .5 : press(e)], color: t === 'mark' ? set.mark : set.color, size: t === 'mark' ? set.msize : set.size, hl: t === 'mark' }; odirty = true; }
+    if (t === 'pen' || t === 'mark') { sel.clear(); live = { id: KB.uid(), pts: [wx, wy, t === 'mark' ? .5 : press(e)], color: t === 'mark' ? set.mark : set.color, size: t === 'mark' ? set.msize : set.size, hl: t === 'mark' }; odirty = true; }
     else if (t === 'erase') { act.at = [x, y]; erase(wx, wy, wx, wy); }
     else if (t === 'laser') { act.k = KB.uid(); laser.push({ x, y, t: performance.now(), k: act.k }); }
     else if (t === 'select') downSelect(e, x, y, wx, wy);
@@ -120,15 +132,15 @@
   }
   function move(e) {
     const p = ptrs.get(e.pointerId), [x, y] = pos(e); if (p) { p.x = x; p.y = y; }
-    if (!act) { if (tool === 'select' && e.pointerType === 'mouse') hover(x, y); if (tool === 'laser' && e.pointerType !== 'touch') { laser.push({ x, y, t: performance.now(), k: 'h' }); } return; }
+    if (!act) { if (tool === 'select' && e.pointerType === 'mouse') hover(x, y); if (tool === 'laser' && e.pointerType !== 'touch') { laser.push({ x, y, t: performance.now(), k: 'h' }); S('laser', ...toWorld(x, y)); } return; }
     if (act.kind === 'pinch') { const t = [...ptrs.values()].filter(p => p.type === 'touch'); if (t.length < 2) return; const d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2; pan(cx - act.cx, cy - act.cy); if (act.d > 10 && d > 10) zoomAt(cx, cy, d / act.d); Object.assign(act, { d, cx, cy }); return; }
     if (e.pointerId !== act.id) return; if (!act.moved && Math.hypot(x - act.x0, y - act.y0) > (act.touch ? 6 : 3)) act.moved = true;
     const [wx, wy] = toWorld(x, y), dx = wx - act.wx, dy = wy - act.wy;
     switch (act.kind) {
       case 'hand': pan(x - act.x, y - act.y); break;
-      case 'pen': case 'mark': { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of ev.length ? ev : [e]) { const [a, b] = toWorld(...pos(q)), n = live.pts.length; if (e.shiftKey) { live.pts.length = 3; live.pts.push(...snap45(live.pts[0], live.pts[1], a, b), .5); } else if (Math.hypot(a - live.pts[n - 3], b - live.pts[n - 2]) * view().z >= 1) live.pts.push(a, b, act.kind === 'mark' ? .5 : press(q)); } odirty = true; break; }
+      case 'pen': case 'mark': { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of ev.length ? ev : [e]) { const [a, b] = toWorld(...pos(q)), n = live.pts.length; if (e.shiftKey) { live.pts.length = 3; live.pts.push(...snap45(live.pts[0], live.pts[1], a, b), .5); } else if (Math.hypot(a - live.pts[n - 3], b - live.pts[n - 2]) * view().z >= 1) live.pts.push(a, b, act.kind === 'mark' ? .5 : press(q)); } odirty = true; S('ink', live, page().id); break; }
       case 'erase': { const [a, b] = toWorld(act.x, act.y); act.at = [x, y]; erase(a, b, wx, wy); odirty = true; break; }
-      case 'laser': laser.push({ x, y, t: performance.now(), k: act.k }); break;
+      case 'laser': laser.push({ x, y, t: performance.now(), k: act.k }); S('laser', wx, wy); break;
       case 'shape': live = act.moved ? shapeFrom(act.wx, act.wy, wx, wy, e.shiftKey) : null; odirty = true; break;
       case 'marquee': box = { x: Math.min(x, act.x0), y: Math.min(y, act.y0), w: Math.abs(x - act.x0), h: Math.abs(y - act.y0) }; if (act.moved) { const [ax, ay] = toWorld(box.x, box.y), r = { x: ax, y: ay, w: box.w / view().z, h: box.h / view().z }; sel = expand(new Set([...act.keep, ...els().filter(o => !o.locked && KB.overlap(KB.bounds(o), r)).map(o => o.id)])); } odirty = true; break;
       case 'move': if (!act.moved) break; { let mx = dx, my = dy; if (e.shiftKey) Math.abs(dx) > Math.abs(dy) ? my = 0 : mx = 0; H.live(withEls(act.base.map(o => sel.has(o.id) && !o.locked ? KB.move(o, mx, my) : o))); redraw(); } break;
@@ -140,8 +152,8 @@
   }
   function up(e) {
     ptrs.delete(e.pointerId); if (!act) return; if (act.kind === 'pinch') { if (![...ptrs.values()].some(p => p.type === 'touch')) act = null; return; } if (e.pointerId !== act.id) return; const a = act; act = null; box = null; odirty = true;
-    if (a.kind === 'pen' || a.kind === 'mark') { const s = live; live = null; if (!s) return; const pts = KB.simplify(s.pts, .35 / view().z), o = { color: s.color, size: s.size }; if (s.hl) o.hl = true; const el = KB.makeStroke(pts, o); commit(withEls(s.hl ? [...els(), el] : [...els(), el])); }
-    else if (a.kind === 'hand' && !a.moved) { const t = KB.pick(els(), a.wx, a.wy, 4), T = t && KB.typeOf(t); if (T && T.tap) T.tap(t, KB.app, a.wx, a.wy); }
+    if (a.kind === 'pen' || a.kind === 'mark') { const s = live; live = null; if (!s) return; const pts = KB.simplify(s.pts, .35 / view().z), o = { id: s.id, color: s.color, size: s.size }; if (s.hl) o.hl = true; const el = KB.makeStroke(pts, o); commit(withEls(s.hl ? [...els(), el] : [...els(), el])); }
+    else if (a.kind === 'hand' && !a.moved && !guest) { const t = KB.pick(els(), a.wx, a.wy, 4), T = t && KB.typeOf(t); if (T && T.tap) T.tap(t, KB.app, a.wx, a.wy); }
     else if (a.kind === 'erase') commit();
     else if (a.kind === 'shape') { const s = live; live = null; if (s) add(s, { select: false }); else { const [wx, wy] = [a.wx, a.wy]; add(shapeFrom(wx - 80, wy - 60, wx + 80, wy + 60), { select: false }); } }
     else if (a.kind === 'text') { const hit = KB.pick(els().filter(o => o.type === 'text' && !o.locked), a.wx, a.wy, 4); hit ? editText(hit) : newText(a.wx, a.wy); }
@@ -173,9 +185,9 @@
   /* ---------- obrazy i schowek ---------- */
   const middle = () => toWorld(W / 2, Ht / 2);
   const addAsset = src => { const id = KB.uid(); H.doc = { ...doc(), assets: { ...doc().assets, [id]: src } }; return id; };
-  async function addImage(f, at) { if (!f) return; try { const im = await KB.readImage(f), v = view(), k = Math.min(1, W * .6 / v.z / im.w, Ht * .6 / v.z / im.h), [x, y] = at || middle(), id = addAsset(im.src); add({ id: KB.uid(), type: 'image', asset: id, x: x - im.w * k / 2, y: y - im.h * k / 2, w: im.w * k, h: im.h * k }); } catch (e) { fail(e); } }
+  async function addImage(f, at) { if (!f || guest) return; try { const im = await KB.readImage(f), v = view(), k = Math.min(1, W * .6 / v.z / im.w, Ht * .6 / v.z / im.h), [x, y] = at || middle(), id = addAsset(im.src); add({ id: KB.uid(), type: 'image', asset: id, x: x - im.w * k / 2, y: y - im.h * k / 2, w: im.w * k, h: im.h * k }); } catch (e) { fail(e); } }
   const isBoard = f => /\.(kapiboard|json)$/i.test(f.name);
-  const drop = async (files, at) => { for (const f of files) isBoard(f) ? await openFile(f) : await addImage(f, at); };
+  const drop = async (files, at) => { if (guest) return; for (const f of files) isBoard(f) ? await openFile(f) : await addImage(f, at); };
   function copy(ev, cut) { const s = selected(); if (!s.length) return; ev.preventDefault(); const ids = JSON.stringify(s), assets = {}; for (const k in doc().assets) if (ids.includes(k)) assets[k] = doc().assets[k]; clip = { els: s, assets, n: 0, key: KB.uid() }; ev.clipboardData.setData('text/plain', s.every(e => e.type === 'text') ? s.map(e => e.text).join('\n') : ''); try { ev.clipboardData.setData('application/x-kapiboard', JSON.stringify({ els: s, assets, key: clip.key })); } catch { /* zostaje schowek wewnętrzny */ } if (cut) removeSel(); }
   function paste(ev) {
     ev.preventDefault(); const cd = ev.clipboardData, files = [...cd.files].filter(f => f.type.startsWith('image/')); let raw = cd.getData('application/x-kapiboard'); const text = cd.getData('text/plain');
@@ -183,15 +195,15 @@
     if (files.length) { files.forEach(f => addImage(f)); return; }
     if (text.trim()) { const [x, y] = middle(), e = KB.fitText({ id: KB.uid(), type: 'text', x: x - 200, y: y - 40, w: 400, h: 40, text: text.slice(0, 20000).replace(/\r/g, ''), size: set.tsize, color: set.color }); add(e.w > 900 ? KB.fitText({ ...e, w: 900, wrap: true }) : e); } else if (clip) pasteClip();
   }
-  function pasteClip() { const d = 24 * ++clip.n; H.doc = { ...doc(), assets: { ...clip.assets, ...doc().assets } }; let n = KB.cloneEls(clip.els, d, d); const v = view(), b = KB.union(n.map(KB.bounds)); if (!KB.overlap(b, { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z })) { const [x, y] = middle(); n = n.map(e => KB.move(e, x - b.x - b.w / 2, y - b.y - b.h / 2)); } add(n); }
+  function pasteClip() { const d = 24 * ++clip.n; if (!guest) H.doc = { ...doc(), assets: { ...clip.assets, ...doc().assets } }; let n = KB.cloneEls(clip.els, d, d); const v = view(), b = KB.union(n.map(KB.bounds)); if (!KB.overlap(b, { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z })) { const [x, y] = middle(); n = n.map(e => KB.move(e, x - b.x - b.w / 2, y - b.y - b.h / 2)); } add(n); }
   const duplicate = () => { const s = selected(); if (s.length) add(KB.cloneEls(s, 24, 24)); };
   const groupSel = () => { const g = KB.uid(); commit(mapSel(e => ({ ...e, group: g }))); }, ungroup = () => commit(mapSel(e => { const { group, ...o } = e; return o; }));
   const lockSel = on => { commit(mapSel(e => { const { locked, ...o } = e; return on ? { ...o, locked: true } : o; })); };
 
   /* ---------- narzędzia ---------- */
-  function setTool(t, sh) { finishEdit(); if (sh) set.shape = sh; if (t !== 'select') sel.clear(); tool = t; keep(); odirty = true; ov.style.cursor = { select: 'default', hand: 'grab', text: 'text', laser: 'none', erase: 'cell' }[t] || 'crosshair'; toolsUI(); dockUI(); }
+  function setTool(t, sh) { if (guest && (!guest.can || t === 'laser')) t = 'hand'; finishEdit(); if (sh) set.shape = sh; if (t !== 'select') sel.clear(); tool = t; keep(); odirty = true; ov.style.cursor = { select: 'default', hand: 'grab', text: 'text', laser: 'none', erase: 'cell' }[t] || 'crosshair'; toolsUI(); dockUI(); }
   const TOOLS = [['select', 'Zaznacz|Select', 'V'], ['hand', 'Przesuwaj tablicę|Pan', 'H'], ['pen', 'Pisak|Pen', 'P'], ['mark', 'Zakreślacz|Highlighter', 'M'], ['erase', 'Gumka|Eraser', 'E'], ['text', 'Tekst|Text', 'T'], ['shape', 'Figury i linie|Shapes and lines', 'R'], ['laser', 'Wskaźnik|Laser pointer', 'K']];
-  function toolsUI() { const t = $('.tools'); if (!t) return; t.replaceChildren(...TOOLS.map(([k, n, key]) => btn(k, n, () => setTool(k), { key, on: tool === k })), btn('image', 'Wstaw obraz|Insert image', async () => addImage(await KB.pickFile('image/png,image/jpeg,image/webp,image/gif,image/svg+xml')))); }
+  function toolsUI() { const t = $('.tools'); if (!t) return; t.hidden = !!guest && !guest.can; if (guest) { t.replaceChildren(...TOOLS.filter(q => q[0] !== 'laser').map(([k, n, key]) => btn(k, n, () => setTool(k), { key, on: tool === k }))); return; } t.replaceChildren(...TOOLS.map(([k, n, key]) => btn(k, n, () => setTool(k), { key, on: tool === k })), btn('image', 'Wstaw obraz|Insert image', async () => addImage(await KB.pickFile('image/png,image/jpeg,image/webp,image/gif,image/svg+xml')))); }
   const swatches = (map, val, fn, any) => { const d = dark(), on = c => fn(c); return h('div', { class: 'row', role: 'radiogroup', 'aria-label': L('Kolor|Colour'), style: 'margin:0;flex-wrap:nowrap;gap:0' }, Object.entries(map).map(([k, c]) => { const x = c[d ? 1 : 0]; return h('button', { type: 'button', class: 'sw', role: 'radio', 'aria-checked': String(k === val), title: L(c[2]), 'aria-label': L(c[2]), style: `background:${x};--ck:${KB.lum(x) > .35 ? '#000' : '#fff'}`, onclick: () => on(k) }); }), any && h('label', { class: 'sw any', title: L('Własny kolor|Custom colour'), 'aria-checked': String(!map[val]), style: map[val] ? null : `background:${val}` }, h('input', { type: 'color', value: map[val] ? '#1746a2' : val, 'aria-label': L('Własny kolor|Custom colour'), onchange: e => on(e.target.value) }))); };
   const sizes = (list, val, fn) => h('div', { class: 'row', role: 'radiogroup', 'aria-label': L('Grubość|Thickness'), style: 'margin:0;flex-wrap:nowrap;gap:0' }, list.map(s => h('button', { type: 'button', class: 'b', role: 'radio', 'aria-checked': String(Math.abs(s - val) < .5), title: s + ' px', 'aria-label': `${L('Grubość|Thickness')} ${s}`, onclick: () => fn(s) }, h('span', { class: 'dot', style: `width:${Math.min(26, 3 + s * .8)}px;height:${Math.min(26, 3 + s * .8)}px` }))));
   const PEN = () => set.big ? [4, 7, 12, 20] : [2, 4, 7, 12], SHAPES = ['line', 'arrow', 'rect', 'ellipse', 'triangle', 'diamond', 'star'], up1 = (k, v) => { set[k] = v; keep(); dockUI(); };
@@ -202,13 +214,13 @@
     if (presenting) { const n = doc().pages.length; k.push(btn('prev', 'Poprzednia strona|Previous page', () => goPage(pi - 1), { disabled: pi === 0 }), h('span', { class: 'n' }, `${pi + 1}/${n}`), btn('next', 'Następna strona|Next page', () => goPage(pi + 1), { disabled: pi === n - 1 }), hr(), ...['hand', 'pen', 'mark', 'laser', 'erase'].map(t => btn(t, TOOLS.find(q => q[0] === t)[1], () => setTool(t), { on: tool === t })), btn('undo', 'Cofnij|Undo', undo), hr(), btn('cover', 'Zasłona|Screen cover', toggleCover, { on: !!$('.cover') }), btn('timer', 'Minutnik|Timer', toggleTimer, { on: !!$('.timer') }), btn('exit', 'Zakończ prezentację|End presentation', endPresent)); d.replaceChildren(...k); return; }
     const s = editing ? [editing.e] : selected();
     if (s.length) {
-      const locked = s.some(e => e.locked); if (locked) { d.replaceChildren(h('span', { class: 'n' }, L('Zablokowane|Locked')), btn('unlock', 'Odblokuj|Unlock', () => lockSel(false), { text: true })); return; }
+      const locked = s.some(e => e.locked); if (locked) { d.replaceChildren(h('span', { class: 'n' }, L('Zablokowane|Locked')), !guest && btn('unlock', 'Odblokuj|Unlock', () => lockSel(false), { text: true }) || ''); return; }
       const col = s.find(e => e.color), lined = s.filter(e => e.type === 'stroke' || e.type === 'shape'), txt = s.every(e => e.type === 'text') ? s : [], P = o => { if (editing) { editing.e = KB.fitText({ ...editing.e, ...o }); placeEdit(); editing.t.focus(); dockUI(); } else patch(o); };
       if (col) k.push(swatches(col.hl ? KB.MARKS : KB.INKS, col.color, c => { if (!editing) { if (!col.hl) set.color = c; keep(); } P(editing ? { color: c } : e => e.color ? { color: c } : {}); }, !col.hl), hr());
       if (lined.length === s.length && !s.some(e => e.hl)) k.push(sizes(PEN(), s[0].size, v => P({ size: v })), hr());
       if (s.some(e => e.type === 'shape' && !KB.isLine(e))) k.push(btn('fill', 'Wypełnienie|Fill', () => { const on = !s[0].fill; P({ fill: on }); }, { on: !!s[0].fill }));
       if (txt.length) k.push(...tsize(txt[0].size, v => P({ size: v })), btn('bold', 'Pogrubienie|Bold', () => P({ bold: !txt[0].bold }), { on: !!txt[0].bold }), btn('italic', 'Kursywa|Italic', () => P({ italic: !txt[0].italic }), { on: !!txt[0].italic }), ...['left', 'center', 'right'].map(a => btn(a, { left: 'Do lewej|Align left', center: 'Do środka|Centre', right: 'Do prawej|Align right' }[a], () => P({ align: a }), { on: (txt[0].align || 'left') === a })), hr());
-      if (!editing) { if (s.length === 1 && KB.typeOf(s[0]).actions) k.push(...KB.typeOf(s[0]).actions(s[0], KB.app), hr()); const g = s[0].group && s.every(e => e.group === s[0].group); k.push(btn('copy', 'Duplikuj|Duplicate', duplicate, { key: 'Ctrl+D' }), s.length > 1 && btn('group', g ? 'Rozgrupuj|Ungroup' : 'Grupuj|Group', g ? ungroup : groupSel, { on: g }), btn('front', 'Na wierzch|Bring to front', () => commit(withEls(KB.reorder(els(), sel, 1)))), btn('back', 'Pod spód|Send to back', () => commit(withEls(KB.reorder(els(), sel, -1)))), btn('lock', 'Zablokuj|Lock', () => lockSel(true)), btn('trash', 'Usuń|Delete', removeSel, { key: 'Delete' })); }
+      if (!editing) { if (s.length === 1 && KB.typeOf(s[0]).actions) k.push(...KB.typeOf(s[0]).actions(s[0], KB.app), hr()); const g = s[0].group && s.every(e => e.group === s[0].group); k.push(btn('copy', 'Duplikuj|Duplicate', duplicate, { key: 'Ctrl+D' }), !guest && s.length > 1 && btn('group', g ? 'Rozgrupuj|Ungroup' : 'Grupuj|Group', g ? ungroup : groupSel, { on: g }), !guest && btn('front', 'Na wierzch|Bring to front', () => commit(withEls(KB.reorder(els(), sel, 1)))), !guest && btn('back', 'Pod spód|Send to back', () => commit(withEls(KB.reorder(els(), sel, -1)))), !guest && btn('lock', 'Zablokuj|Lock', () => lockSel(true)), btn('trash', 'Usuń|Delete', removeSel, { key: 'Delete' })); }
     } else if (tool === 'pen') k.push(swatches(KB.INKS, set.color, c => up1('color', c), true), hr(), sizes(PEN(), set.size, v => up1('size', v)));
     else if (tool === 'mark') k.push(swatches(KB.MARKS, set.mark, c => up1('mark', c)), hr(), sizes([16, 24, 36], set.msize, v => up1('msize', v)));
     else if (tool === 'erase') k.push(KB.seg('Rodzaj gumki|Eraser type', { obj: 'Cała kreska|Whole stroke', part: 'Fragment|Part' }, set.emode, v => up1('emode', v)), hr(), sizes([12, 24, 48], set.esize, v => up1('esize', v)));
@@ -221,10 +233,11 @@
   function topUI() {
     const t = $('.top'); if (!t) return; const ti = $('.title'); if (ti && document.activeElement === ti) { t.querySelector('[data-u]').disabled = !H.past.length; t.querySelector('[data-r]').disabled = !H.future.length; return; }
     const u = btn('undo', 'Cofnij|Undo', undo, { key: 'Ctrl+Z', disabled: !H.past.length }), r = btn('redo', 'Ponów|Redo', redo, { key: 'Ctrl+Shift+Z', disabled: !H.future.length }); u.dataset.u = r.dataset.r = '1';
-    const fi = [...t.querySelectorAll('button,input,select')].indexOf(document.activeElement);
+    const fi = [...t.querySelectorAll('button,input,select')].indexOf(document.activeElement), langBtn = h('button', { type: 'button', class: 'b', title: L('Switch to English|Przełącz na polski'), 'aria-label': L('Switch to English|Przełącz na polski'), onclick: () => setLang(KB.lang === 'pl' ? 'en' : 'pl') }, h('b', {}, KB.lang === 'pl' ? 'EN' : 'PL'));
+    if (guest) { t.replaceChildren(h('img', { class: 'logo', src: APP.icon || $('link[rel=icon]').href, alt: L(APP.name) }), h('b', { class: 'title' }, S('title') || L('Tablica|Board')), ...guest.can ? [u, r] : [], h('span', { class: 'sp' }), ...S('bar') || [], langBtn, themeBtn()); return; }
     t.replaceChildren(h('img', { class: 'logo', src: APP.icon || $('link[rel=icon]').href, alt: L(APP.name) }), h('input', { class: 'title', value: doc().title, placeholder: L('Nazwa tablicy|Board name'), 'aria-label': L('Nazwa tablicy|Board name'), maxlength: '120', onchange: e => { commit({ ...doc(), title: e.target.value.trim() }); }, onkeydown: e => { if (e.key === 'Enter') { e.target.blur(); ov.focus(); } } }), u, r, h('span', { class: 'sp' }), ...[
-      btn('bg', 'Tło tablicy|Board background', bgDialog, { text: true, class: 'wide' }), APP.levels && levelSelect(), btn('timer', 'Minutnik|Timer', toggleTimer, { on: !!$('.timer') }), btn('cover', 'Zasłona|Screen cover', toggleCover, { on: !!$('.cover') }), btn('present', 'Prezentuj|Present', present, { key: 'F5' }),
-      h('button', { type: 'button', class: 'b', title: L('Switch to English|Przełącz na polski'), 'aria-label': L('Switch to English|Przełącz na polski'), onclick: () => setLang(KB.lang === 'pl' ? 'en' : 'pl') }, h('b', {}, KB.lang === 'pl' ? 'EN' : 'PL')), themeBtn(), btn('menu', 'Menu|Menu', menu)].filter(Boolean));
+      btn('bg', 'Tło tablicy|Board background', bgDialog, { text: true, class: 'wide' }), APP.levels && levelSelect(), btn('timer', 'Minutnik|Timer', toggleTimer, { on: !!$('.timer') }), btn('cover', 'Zasłona|Screen cover', toggleCover, { on: !!$('.cover') }), btn('present', 'Prezentuj|Present', present, { key: 'F5' }), KB.room && KB.room.button(),
+      langBtn, themeBtn(), btn('menu', 'Menu|Menu', menu)].filter(Boolean));
     if (fi >= 0) t.querySelectorAll('button,input,select')[fi]?.focus({ preventScroll: true });
   }
   const LEVELS = { basic: 'Podstawówka|Primary', mid: 'Klasy 7–8 i średnia|Secondary', adv: 'Średnia i studia|Advanced' };
@@ -233,11 +246,11 @@
   const themeBtn = () => { const d = isDarkUI(), t = L(d ? 'Tryb jasny|Light mode' : 'Tryb ciemny|Dark mode'); return h('button', { type: 'button', class: 'b', title: t, 'aria-label': t, onclick: () => { set.theme = d ? 'light' : 'dark'; keep(); applyLook(); topUI(); } }, h('span', { 'aria-hidden': 'true', style: 'font-size:1.3em' }, d ? '☀' : '☾')); };
   function setLang(l) { finishEdit(); KB.lang = l; KB.pref('lang', l); build(); }
   function applyLook() { root.dataset.theme = isDarkUI() ? 'dark' : 'light'; root.classList.toggle('big', set.big); root.style.setProperty('--ac', isDarkUI() ? APP.accentDark : APP.accent); root.lang = KB.lang; $('#app').classList.toggle('right', set.side === 'right'); document.querySelector('meta[name=theme-color]').content = APP.accent; }
-  function goPage(i) { if (i < 0 || i >= doc().pages.length || i === pi) return; finishEdit(); pi = i; sel.clear(); if (presenting) views.set(page().id, fitView(KB.pageArea(page()))); redraw(); dockUI(); pagesUI(); ov.style.background = ''; }
+  function goPage(i, sync) { if (!sync) S('moved'); if (i < 0 || i >= doc().pages.length || i === pi) return; finishEdit(); pi = i; sel.clear(); if (presenting) views.set(page().id, fitView(KB.pageArea(page()))); redraw(); dockUI(); pagesUI(); ov.style.background = ''; }
   function addPage() { finishEdit(); const p = KB.newPage({ ...page().bg }), a = doc().pages.slice(); a.splice(pi + 1, 0, p); commit({ ...doc(), pages: a }); goPage(pi + 1); }
   function zoomUI() { const z = $('#zoom'); if (z) z.textContent = Math.round(view().z * 100) + '%'; }
-  function pagesUI() { const p = $('.pages'); if (!p) return; const n = doc().pages.length; p.replaceChildren(btn('prev', 'Poprzednia strona|Previous page', () => goPage(pi - 1), { disabled: pi === 0 }), h('span', { class: 'n' }, `${L('Strona|Page')} ${pi + 1} ${L('z|of')} ${n}`), btn('next', 'Następna strona|Next page', () => goPage(pi + 1), { disabled: pi === n - 1 }), btn('plus', 'Dodaj stronę|Add page', addPage), btn('pages', 'Wszystkie strony|All pages', pagesDialog), h('span', { class: 'sp' }), btn('minus', 'Pomniejsz|Zoom out', () => zoomAt(W / 2, Ht / 2, 1 / 1.25), { class: 'opt' }), h('span', { class: 'n opt', id: 'zoom' }), btn('plus', 'Powiększ|Zoom in', () => zoomAt(W / 2, Ht / 2, 1.25), { class: 'opt' }), btn('fit', 'Pokaż całość|Fit to screen', fitAll, { key: 'F' })); zoomUI(); }
-  function drawerUI() { const old = $('.drawer'); if (old) old.remove(); if (!APP.drawer) return; const mini = APP.fold && (set.mini ?? innerWidth <= 640), t = L(mini ? 'Rozwiń narzędzia|Expand tools' : 'Zwiń narzędzia|Collapse tools'); $('#app').append(h('aside', { class: 'drawer' + (mini ? ' mini' : ''), 'aria-label': L(APP.name) }, APP.fold && h('button', { type: 'button', class: 'b fold', title: t, 'aria-label': t, 'aria-expanded': String(!mini), onclick: () => { set.mini = !mini; keep(); drawerUI(); $('.fold').focus(); } }, h('span', {}, L(APP.short || APP.name)), KB.icon(mini ? 'prev' : 'next')), !mini && APP.drawer(KB.app))); }
+  function pagesUI() { const p = $('.pages'); if (!p) return; const n = doc().pages.length; p.replaceChildren(btn('prev', 'Poprzednia strona|Previous page', () => goPage(pi - 1), { disabled: pi === 0 }), h('span', { class: 'n' }, `${L('Strona|Page')} ${pi + 1} ${L('z|of')} ${n}`), btn('next', 'Następna strona|Next page', () => goPage(pi + 1), { disabled: pi === n - 1 }), ...guest ? [] : [btn('plus', 'Dodaj stronę|Add page', addPage), btn('pages', 'Wszystkie strony|All pages', pagesDialog)], h('span', { class: 'sp' }), btn('minus', 'Pomniejsz|Zoom out', () => zoomAt(W / 2, Ht / 2, 1 / 1.25), { class: 'opt' }), h('span', { class: 'n opt', id: 'zoom' }), btn('plus', 'Powiększ|Zoom in', () => zoomAt(W / 2, Ht / 2, 1.25), { class: 'opt' }), btn('fit', 'Pokaż całość|Fit to screen', fitAll, { key: 'F' })); zoomUI(); }
+  function drawerUI() { const old = $('.drawer'); if (old) old.remove(); if (!APP.drawer || guest) return; const mini = APP.fold && (set.mini ?? innerWidth <= 640), t = L(mini ? 'Rozwiń narzędzia|Expand tools' : 'Zwiń narzędzia|Collapse tools'); $('#app').append(h('aside', { class: 'drawer' + (mini ? ' mini' : ''), 'aria-label': L(APP.name) }, APP.fold && h('button', { type: 'button', class: 'b fold', title: t, 'aria-label': t, 'aria-expanded': String(!mini), onclick: () => { set.mini = !mini; keep(); drawerUI(); $('.fold').focus(); } }, h('span', {}, L(APP.short || APP.name)), KB.icon(mini ? 'prev' : 'next')), !mini && APP.drawer(KB.app))); }
 
   /* ---------- okna ---------- */
   function pagesDialog() {
@@ -272,7 +285,7 @@
   }
   function menu() {
     const d = KB.dialog('Menu|Menu', []), go = (icon, t, f) => h('button', { type: 'button', class: 'b', onclick: () => { d.close(); f(); } }, KB.icon(icon), L(t));
-    d.querySelector('.body').append(h('div', { class: 'cols' }, h('div', { class: 'menu' }, h('h3', {}, L('Plik|File')), go('plus', 'Nowa tablica|New board', newDoc), go('pages', 'Moje tablice|My boards', listDialog), go('front', 'Otwórz plik|Open file', async () => openFile(await KB.pickFile('.kapiboard,.json'))), go('back', 'Zapisz do pliku|Save to file', saveFile), go('image', 'Eksport PNG|Export PNG', () => exportDialog('png')), go('copy', 'Drukuj lub zapisz PDF|Print or save PDF', () => exportDialog('pdf'))),
+    d.querySelector('.body').append(h('div', { class: 'cols' }, h('div', { class: 'menu' }, h('h3', {}, L('Plik|File')), go('plus', 'Nowa tablica|New board', newDoc), go('pages', 'Moje tablice|My boards', listDialog), KB.room && KB.room.ready() && go('share', 'Udostępnij lub dołącz|Share or join', KB.room.dialog), go('front', 'Otwórz plik|Open file', async () => openFile(await KB.pickFile('.kapiboard,.json'))), go('back', 'Zapisz do pliku|Save to file', saveFile), go('image', 'Eksport PNG|Export PNG', () => exportDialog('png')), go('copy', 'Drukuj lub zapisz PDF|Print or save PDF', () => exportDialog('pdf'))),
       h('div', {}, h('h3', {}, L('Ustawienia|Settings')), h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: set.big, onchange: e => { set.big = e.target.checked; if (set.big) { set.size = Math.max(set.size, 7); set.tsize = Math.max(set.tsize, 40); } else { set.size = 4; set.tsize = 28; } keep(); applyLook(); dockUI(); } }), L('Tryb tablicy szkolnej (duże przyciski)|Classroom mode (large buttons)')), h('p', {}, L('Wygląd|Theme')), KB.seg('Wygląd|Theme', { auto: 'Jak w systemie|System', light: 'Jasny|Light', dark: 'Ciemny|Dark' }, set.theme, v => { set.theme = v; keep(); applyLook(); topUI(); }), h('p', {}, L('Pasek narzędzi|Toolbar')), KB.seg('Pasek narzędzi|Toolbar', { left: 'Po lewej|Left', right: 'Po prawej|Right' }, set.side, v => { set.side = v; keep(); applyLook(); }), h('p', {}, L('Język|Language')), KB.seg('Język|Language', { pl: 'Polski', en: 'English' }, KB.lang, v => { d.close(); setLang(v); }),
         h('div', { class: 'menu', style: 'margin-top:14px' }, go('select', 'Lista elementów|List of elements', elementsDialog), go('text', 'Pomoc i skróty|Help and shortcuts', help)))), series());
   }
@@ -296,12 +309,12 @@
 
   /* ---------- prezentacja, minutnik, zasłona ---------- */
   async function present() { finishEdit(); sel.clear(); presenting = true; document.body.classList.add('present'); const live = els().some(e => { const T = KB.typeOf(e); return T && T.tap && !(e.type === 'dia.steps' && e.data.shown == null); }); if (live) setTool('hand'); else if (!['pen', 'mark', 'laser', 'hand', 'erase'].includes(tool)) setTool('laser'); dockUI(); try { await document.documentElement.requestFullscreen(); } catch { /* bez pełnego ekranu też działa */ } setTimeout(() => { resize(); views.set(page().id, fitView(KB.pageArea(page()))); redraw(); }, 80); }
-  function endPresent() { if (!presenting) return; presenting = false; document.body.classList.remove('present'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTool('select'); topUI(); setTimeout(() => { resize(); fitAll(); }, 80); }
+  function endPresent() { if (!presenting) return; presenting = false; document.body.classList.remove('present'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTool('select'); topUI(); setTimeout(() => { resize(); fitPage(); }, 80); }
   function toggleCover() {
-    const c0 = $('.cover'); if (c0) { c0.remove(); topUI(); dockUI(); return; } const r = { l: 0, t: 0, r: 0, b: 0 }, c = h('div', { class: 'cover' }), put = () => { c.style.inset = `${r.t}px ${r.r}px ${r.b}px ${r.l}px`; };
-    const lim = (k, v) => { const vert = k === 't' || k === 'b', other = { t: 'b', b: 't', l: 'r', r: 'l' }[k]; r[k] = KB.clamp(v, 0, Math.max(0, (vert ? Ht : W) - r[other] - 110)); put(); };
+    const c0 = $('.cover'); if (c0) { c0.remove(); S('touch'); topUI(); dockUI(); return; } const r = { l: 0, t: 0, r: 0, b: 0 }, c = h('div', { class: 'cover' }), put = () => { c.style.inset = `${r.t}px ${r.r}px ${r.b}px ${r.l}px`; };
+    const lim = (k, v) => { const vert = k === 't' || k === 'b', other = { t: 'b', b: 't', l: 'r', r: 'l' }[k]; r[k] = KB.clamp(v, 0, Math.max(0, (vert ? Ht : W) - r[other] - 110)); put(); S('touch'); };
     for (const [cl, k, n] of [['s', 'b', 'Odsłoń od dołu|Reveal from the bottom'], ['n', 't', 'Odsłoń od góry|Reveal from the top'], ['e', 'r', 'Odsłoń od prawej|Reveal from the right'], ['w', 'l', 'Odsłoń od lewej|Reveal from the left']]) { const b = h('button', { type: 'button', class: cl, title: L(n), 'aria-label': L(n) }, { s: '▲', n: '▼', e: '◀', w: '▶' }[cl]); let st = null; b.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, v: r[k] }; try { b.setPointerCapture(e.pointerId); } catch { /* test */ } }); b.addEventListener('pointermove', e => { if (st) lim(k, st.v + { t: e.clientY - st.y, b: st.y - e.clientY, l: e.clientX - st.x, r: st.x - e.clientX }[k]); }); b.addEventListener('pointerup', () => { st = null; }); b.addEventListener('keydown', e => { const m = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); lim(k, r[k] + m * 40 * (k === 't' || k === 'r' ? -1 : 1)); } }); c.append(b); }
-    c.append(h('button', { type: 'button', class: 'x', onclick: toggleCover }, L('Odsłoń wszystko|Reveal all'))); put(); stage.insertBefore(c, $('.dock')); topUI(); dockUI();
+    c.append(h('button', { type: 'button', class: 'x', onclick: toggleCover }, L('Odsłoń wszystko|Reveal all'))); put(); stage.insertBefore(c, $('.dock')); S('touch'); topUI(); dockUI();
   }
   let tm = null;
   function toggleTimer() {
@@ -319,6 +332,7 @@
   /* ---------- klawiatura ---------- */
   function key(e) {
     if (document.querySelector('dialog[open]')) return; const inField = e.target.closest && e.target.closest('input,textarea,select'), m = e.ctrlKey || e.metaKey, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (guest && (k === 'F5' || m && ['s', 'o', 'g'].includes(k))) { if (m) e.preventDefault(); return; }
     if (m && k === 's') { e.preventDefault(); saveFile(); return; } if (m && k === 'o') { e.preventDefault(); KB.pickFile('.kapiboard,.json').then(openFile); return; } if (k === 'F5' && !m && !e.shiftKey) { e.preventDefault(); presenting ? endPresent() : present(); return; } if (inField) return;
     if (m) { if (e.altKey) return; const f = { z: e.shiftKey ? redo : undo, y: redo, d: duplicate, g: e.shiftKey ? ungroup : () => sel.size > 1 && groupSel(), a: () => { setTool('select'); select(els().filter(o => !o.locked).map(o => o.id)); } }[k]; if (f) { e.preventDefault(); f(); } return; }
     if (e.altKey) return; const onBtn = e.target.closest && e.target.closest('button'), T = { v: 'select', h: 'hand', p: 'pen', m: 'mark', e: 'erase', t: 'text', k: 'laser' }, S = { r: 'rect', o: 'ellipse', l: 'line', a: 'arrow' };
@@ -339,8 +353,9 @@
   }
   KB.start = async cfg => {
     APP = Object.assign({ id: 'board', name: 'KapiBoard', accent: '#1f5c45', accentDark: '#7fd6b0' }, cfg); const fresh = KB.newDoc; KB.newDoc = t => { const d = fresh(t); if (APP.id !== 'board') d.modules = ['core', APP.id]; return d; }; H = new KB.History(KB.newDoc());
-    KB.app = { get doc() { return doc(); }, get page() { return page(); }, get els() { return els(); }, get selected() { return selected(); }, get level() { return set.level; }, get tool() { return tool; }, get dark() { return dark(); }, get color() { return set.color; }, get size() { return set.size; }, get tsize() { return set.tsize; }, settings: set, keep, add: (l, o) => { l = [].concat(l); return add(l.length === 1 ? [place(l[0])] : l, o); }, select, commit, patch, setTool, redraw, middle, shut: () => { if (APP.fold && innerWidth <= 640 && !set.mini) { set.mini = true; keep(); drawerUI(); } }, refresh: () => { drawerUI(); dockUI(); }, dock: dockUI, addAsset, addPage, remove: ids => { const s = new Set([].concat(ids)); commit(withEls(els().filter(e => !s.has(e.id)))); }, setBg: bg => commit(KB.withPage(doc(), pi, { bg })), live: f => { H.live(withEls(els().map(f))); redraw(); }, replace: e => commit(withEls(els().map(o => o.id === e.id ? e : o))), view, fit: fitAll, status, goPage, save, openDoc, newDoc, swatches };
-    build(); KB.onImage = redraw; new ResizeObserver(resize).observe(stage); resize();
+    KB.app = { get doc() { return doc(); }, get page() { return page(); }, get els() { return els(); }, get selected() { return selected(); }, get level() { return set.level; }, get tool() { return tool; }, get dark() { return dark(); }, get color() { return set.color; }, get size() { return set.size; }, get tsize() { return set.tsize; }, settings: set, keep, add: (l, o) => { l = [].concat(l); return add(l.length === 1 ? [place(l[0])] : l, o); }, select, commit, patch, setTool, redraw: () => { redraw(); S('touch', true); }, middle, shut: () => { if (APP.fold && innerWidth <= 640 && !set.mini) { set.mini = true; keep(); drawerUI(); } }, refresh: () => { drawerUI(); dockUI(); }, dock: dockUI, addAsset, addPage, remove: ids => { const s = new Set([].concat(ids)); commit(withEls(els().filter(e => !s.has(e.id)))); }, setBg: bg => commit(KB.withPage(doc(), pi, { bg })), live: f => { H.live(withEls(els().map(f))); redraw(); }, replace: e => commit(withEls(els().map(o => o.id === e.id ? e : o))), view, fit: fitAll, status, goPage, save, openDoc, newDoc, swatches,
+      /* dla js/pokoj.js */ rebase, reset, setGuest, cover, flush, topUI, toggleCover, get guest() { return guest; }, get busy() { return !!act || !!editing; }, get index() { return pi; }, get board() { return APP.id; }, get single() { return !$('link[rel=manifest]'); }, get box() { const v = view(); return v.auto || { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z }; }, showBox: b => setView(fitView(b)), overlay: () => { odirty = true; }, point: (x, y) => { const v = view(); laser.push({ x: (x - v.x) * v.z, y: (y - v.y) * v.z, t: performance.now(), k: 'r' }); odirty = true; } };
+    build(); KB.onImage = KB.app.redraw; new ResizeObserver(resize).observe(stage); resize();
     ov.addEventListener('pointerdown', down); ov.addEventListener('pointermove', move); ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); if (act && (act.id === e.pointerId || act.kind === 'pinch')) cancelAct(); }); ov.addEventListener('contextmenu', e => e.preventDefault()); ov.addEventListener('dblclick', e => { if (tool !== 'select' || editing) return; const [x, y] = toWorld(...pos(e)); if (!KB.pick(els(), x, y, 6 / view().z)) newText(x, y); });
     ov.addEventListener('wheel', e => { e.preventDefault(); const u = e.deltaMode === 1 ? 32 : 1; if (e.ctrlKey || e.metaKey) zoomAt(...pos(e), Math.exp(-KB.clamp(e.deltaY * u, -120, 120) / 300)); else e.shiftKey && !e.deltaX ? pan(-e.deltaY * u, 0) : pan(-e.deltaX * u, -e.deltaY * u); }, { passive: false });
     stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('drop'); }); stage.addEventListener('dragleave', () => stage.classList.remove('drop')); stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('drop'); if (e.dataTransfer.files.length) drop([...e.dataTransfer.files], toWorld(...pos(e))); else if (APP.ondrop) APP.ondrop(e, toWorld(...pos(e)), KB.app); });
@@ -349,6 +364,7 @@
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presenting) endPresent(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { finishEdit(); if ($('#status').textContent === L('Zapisywanie…|Saving…')) save(); } }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyLook(); topUI(); });
     ov.style.cursor = 'crosshair'; requestAnimationFrame(frame);
     try { const id = KB.pref('last.' + APP.id), x = id && await KB.store.load(id); if (x && H.past.length === 0 && !els().length) openDoc(KB.parse(JSON.stringify(x)), true); } catch (e) { console.warn(e); }
+    if (KB.room) KB.room.start();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && $('link[rel=manifest]')) navigator.serviceWorker.register(APP.sw || 'sw.js').then(() => navigator.serviceWorker.ready).then(() => caches.open('kapiboard-1')).then(c => c.addAll([location.pathname, ...new Set(performance.getEntriesByType('resource').map(r => r.name.split('?')[0]).filter(u => u.startsWith(location.origin) && /\.(js|css|svg|webmanifest)$/.test(u)))])).catch(() => {});
   };
 })();

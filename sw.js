@@ -1,5 +1,5 @@
 /* Praca offline: najpierw sieć (zawsze ze sprawdzeniem, czy plik się zmienił), a bez niej kopia z pamięci. © 2026 CappySoft.pl, licencja MIT */
-const CACHE = 'kapiboard-1', CORE = ['./', 'icon.svg', 'manifest.webmanifest', 'css/board.css', 'js/core.js', 'js/render.js', 'js/store.js', 'js/ui.js', 'js/app.js'];
+const CACHE = 'kapiboard-1', CORE = ['./', 'icon.svg', 'manifest.webmanifest', 'css/board.css', 'js/core.js', 'js/render.js', 'js/store.js', 'js/ui.js', 'js/app.js', 'js/kapi-room.js', 'js/pokoj.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kapiboard-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
