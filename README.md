@@ -1,12 +1,8 @@
 # KapiBoard
 
-<<<<<<< HEAD
 🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [KapiBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapiboard/)
 
-**Tablice do lekcji w przeglądarce.** Bez instalacji, konta i internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
-=======
 **Tablice do lekcji w przeglądarce.** Bez instalacji i konta, działają też bez internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
->>>>>>> pokoj
 
 ## KapiBoard: najprostsza tablica
 
