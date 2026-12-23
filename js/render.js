@@ -8,6 +8,7 @@
   /* ---------- obrazy ---------- */
   const imgs = new Map(); KB.onImage = () => {};
   KB.image = (doc, id) => { const src = doc.assets[id]; if (!src) return null; let r = imgs.get(src); if (!r) { r = new Image(); r.ready = new Promise(ok => { r.onload = () => { ok(); KB.onImage(); }; r.onerror = ok; }); r.src = src; imgs.set(src, r); } return r; };
+  KB.dropImage = src => { imgs.delete(src); };
   KB.loadImages = doc => Promise.all(Object.keys(doc.assets).map(k => KB.image(doc, k).ready));
   const good = i => i && i.complete && i.naturalWidth > 0;
 
@@ -75,6 +76,7 @@
   const unknown = { name: e => 'Element: |Element: ' + e.type, draw(c, e, env) { const im = typeof e.fallback === 'string' ? KB.image(env.doc, e.fallback) : null; if (good(im)) { c.drawImage(im, -e.w / 2, -e.h / 2, e.w, e.h); return; } const w = Math.abs(e.w), h = Math.abs(e.h); c.strokeStyle = c.fillStyle = env.dark ? '#ccc' : '#666'; c.lineWidth = 2; c.setLineDash([8, 6]); c.strokeRect(-w / 2, -h / 2, w, h); c.font = `20px ${KB.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.type, 0, 0, w); } };
   /* Podgląd elementów przedmiotowych: inna tablica serii pokaże go zamiast elementu, którego nie zna. */
   const CORE = new Set(Object.keys(KB.types)), prev = new WeakMap();
+  KB.CORE = CORE;
   KB.withPreviews = doc => {
     const assets = { ...doc.assets }; let any = false;
     const pages = doc.pages.map(p => ({ ...p, els: p.els.map(e => {

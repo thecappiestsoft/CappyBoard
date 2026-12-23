@@ -41,14 +41,16 @@
   KB.newDoc = title => { const t = new Date().toISOString(); return { format: 'KapiBoard', formatVersion: KB.FORMAT, applicationVersion: KB.VERSION, id: KB.uid(), title: title || '', createdAt: t, updatedAt: t, modules: ['core'], assets: {}, pages: [KB.newPage()] }; };
   KB.withPage = (doc, i, ch) => ({ ...doc, pages: doc.pages.map((p, k) => k === i ? { ...p, ...ch } : p) });
 
+  /* Ten sam wygląd i układ. Po cudzych zmianach sąsiednie stany historii bywają równe i „Cofnij” je pomija. */
+  KB.sameDoc = (a, b) => a === b || a.title === b.title && a.pages.length === b.pages.length && a.pages.every((p, i) => { const q = b.pages[i]; return p === q || p.id === q.id && p.name === q.name && p.bg === q.bg && p.els.length === q.els.length && p.els.every((e, k) => e === q.els[k]); });
   class History {
     constructor(doc) { this.reset(doc); }
     reset(doc) { this.doc = this.base = doc; this.past = []; this.future = []; }
     live(doc) { this.doc = doc; }
     commit(doc) { if (doc) this.doc = doc; if (this.doc === this.base) return false; this.past.push(this.base); if (this.past.length > 300) this.past.shift(); this.future = []; this.base = this.doc; return true; }
     cancel() { this.doc = this.base; }
-    undo() { this.cancel(); if (!this.past.length) return false; this.future.push(this.base); this.doc = this.base = this.past.pop(); return true; }
-    redo() { this.cancel(); if (!this.future.length) return false; this.past.push(this.base); this.doc = this.base = this.future.pop(); return true; }
+    undo() { this.cancel(); while (this.past.length) { const d = this.past.pop(); if (KB.sameDoc(d, this.base)) continue; this.future.push(this.base); this.doc = this.base = d; return true; } return false; }
+    redo() { this.cancel(); while (this.future.length) { const d = this.future.pop(); if (KB.sameDoc(d, this.base)) continue; this.past.push(this.base); this.doc = this.base = d; return true; } return false; }
   }
   KB.History = History;
 
@@ -131,7 +133,7 @@
     if (e.type === 'stroke') o.size = e.size * Math.sqrt(sx * sy); return o;
   };
   KB.rotateAround = (e, cx, cy, a) => { const [ex, ey] = KB.center(e), [dx, dy] = rot(ex - cx, ey - cy, a); if (KB.isLine(e)) { const [w, h] = rot(e.w, e.h, a); return { ...e, w, h, x: cx + dx - w / 2, y: cy + dy - h / 2 }; } return { ...e, x: cx + dx - e.w / 2, y: cy + dy - e.h / 2, rot: ((e.rot || 0) + a) % (2 * Math.PI) }; };
-  KB.cloneEls = (els, dx, dy) => { const g = {}; return els.map(e => { const o = { ...e, id: KB.uid(), x: e.x + dx, y: e.y + dy }; delete o.locked; if (e.group) o.group = g[e.group] = g[e.group] || KB.uid(); return o; }); };
+  KB.cloneEls = (els, dx, dy) => { const g = {}; return els.map(e => { const o = { ...e, id: KB.uid(), x: e.x + dx, y: e.y + dy }; delete o.locked; delete o.by; if (e.group) o.group = g[e.group] = g[e.group] || KB.uid(); return o; }); };
   KB.reorder = (els, ids, dir) => { const s = els.filter(e => ids.has(e.id)), r = els.filter(e => !ids.has(e.id)); return dir > 0 ? [...r, ...s] : [...s, ...r]; };
 
   /* ---------- tekst ---------- */
