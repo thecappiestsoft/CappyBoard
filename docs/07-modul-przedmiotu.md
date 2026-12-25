@@ -7,7 +7,7 @@ Każda tablica to folder obok `js/` z trzema plikami: `index.html`, `modul.js` i
 Jak główny `index.html`, ale ze ścieżkami `../css/board.css`, `../js/*.js`, własnym `icon.svg`, `manifest.webmanifest`, tytułem i opisem. Stopka z CappySoft.pl zostaje bez zmian. Po skryptach silnika idzie `modul.js`, a na końcu:
 
 ```html
-<script>KB.start({ id: 'chemia', name: 'KapiBoard Chemia|KapiBoard Chemistry', tagline: 'tablica do chemii|a chemistry board', accent: '#0b6f7a', accentDark: '#6fd3dd', icon: null, levels: true, sw: '../sw.js', drawer: KapiChemia.drawer });</script>
+<script>KB.start({ id: 'chemia', name: 'CappyBoard Chemia|CappyBoard Chemistry', tagline: 'tablica do chemii|a chemistry board', accent: '#0b6f7a', accentDark: '#6fd3dd', icon: null, levels: true, sw: '../sw.js', drawer: KapiChemia.drawer });</script>
 ```
 
 `name` jest tłumaczone przez `KB.L`. Akcent ciemny musi mieć kontrast co najmniej 4,5:1 na `#202428`.

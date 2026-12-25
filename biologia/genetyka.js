@@ -1,4 +1,4 @@
-/* KapiBoard Biologia – obliczenia: krzyżówki (kwadrat Punnetta) i sieć pokarmowa. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Biologia – obliczenia: krzyżówki (kwadrat Punnetta) i sieć pokarmowa. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const B = G.KapiBio = {}, arr = v => Array.isArray(v) ? v : [], obj = v => v && typeof v === 'object' ? v : {}, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';

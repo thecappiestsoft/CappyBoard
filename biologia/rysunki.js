@@ -1,4 +1,4 @@
-/* KapiBoard Biologia – sześć własnych ilustracji rysowanych w kodzie. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard Biologia – sześć własnych ilustracji rysowanych w kodzie. © 2026 CappySoft.pl, licencja MIT
    Każda: { name, w, h, draw(c, dark), labels: [{ k, t: 'polski|angielski', x, y, lv, side }] }, współrzędne w jednostkach rysunku.
    Kolory: tętnice i krew utlenowana czerwone, żyły i krew odtlenowana niebieskie. Strona „prawa” i „lewa” są stronami ciała, a nie obrazka.
    Nazwy porównane w grudniu 2026 z zpe.gov.pl: komórka (D12k4XsMi, D1AsoqBic, DyZveOAPR), serce (D8s3OXqmC), układ oddechowy (DpduCQG5g, DF4OXZG39),

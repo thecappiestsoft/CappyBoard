@@ -1,4 +1,4 @@
-/* KapiBoard Historia – szuflada, przykłady historyczne i szablony WOS. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Historia – szuflada, przykłady historyczne i szablony WOS. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, T = KB.time, D = KB.dia, L = s => { const i = s.indexOf('|'); return i < 0 ? s : KB.lang === 'en' ? s.slice(i + 1) : s.slice(0, i); };

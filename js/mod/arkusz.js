@@ -1,4 +1,4 @@
-/* KapiBoard – tabela i arkusz: formuły, błędy opisane słowami, CSV i wykres z danych. Samodzielny moduł; obliczenia, CSV i zmiany układu działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – tabela i arkusz: formuły, błędy opisane słowami, CSV i wykres z danych. Samodzielny moduł; obliczenia, CSV i zmiany układu działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, SH = KB.sheet = {}, isPl = () => KB.lang !== 'en', L = s => { const i = s.indexOf('|'); return i < 0 ? s : isPl() ? s.slice(0, i) : s.slice(i + 1); };

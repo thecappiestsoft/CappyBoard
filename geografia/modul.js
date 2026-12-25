@@ -1,4 +1,4 @@
-/* KapiBoard Geografia – diagram klimatyczny, piramida wieku, obieg wody, róża kierunków i szuflada. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Geografia – diagram klimatyczny, piramida wieku, obieg wody, róża kierunków i szuflada. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, E = G.KapiGeografia, M = KB.mapa, TY = KB.types || {}, h = KB.h, clamp = KB.clamp, L = s => { const i = s.indexOf('|'); return i < 0 ? s : KB.lang === 'en' ? s.slice(i + 1) : s.slice(0, i); };

@@ -1,4 +1,4 @@
-/* KapiBoard – wygląd. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – wygląd. © 2026 CappySoft.pl, licencja MIT */
 :root{--ac:#1f5c45;--on:#fff;--bg:#f3f2ee;--pn:#fff;--tx:#1c1c1c;--mu:#5c5c5c;--ln:#d5d3cc;--hv:#eceae4;--b:44px;color-scheme:light}
 :root[data-theme=dark]{--ac:var(--ac2);--on:#10221a;--bg:#15181b;--pn:#202428;--tx:#f1f1ee;--mu:#b4b8bb;--ln:#3c4247;--hv:#2d3338;color-scheme:dark}
 :root.big{--b:64px;font-size:20px}

@@ -1,4 +1,4 @@
-/* KapiBoard – oś czasu i ćwiczenie z chronologią. Daty i układ działają też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – oś czasu i ćwiczenie z chronologią. Daty i układ działają też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, T = KB.time = {}, clamp = KB.clamp;

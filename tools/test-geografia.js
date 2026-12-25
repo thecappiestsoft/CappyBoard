@@ -1,4 +1,4 @@
-/* Testy KapiBoard Geografia: odwzorowania, pomiar, kontury, legenda, klimat i ludność. Uruchamia je tools/test.js. */
+/* Testy CappyBoard Geografia: odwzorowania, pomiar, kontury, legenda, klimat i ludność. Uruchamia je tools/test.js. */
 module.exports = (ok, KB) => {
   require('../js/mod/mapa.js'); require('../geografia/geo.js'); require('../geografia/modul.js'); const Y = require('./mapy.js'), M = KB.mapa, E = globalThis.KapiGeografia, near = (a, b, e) => Math.abs(a - b) <= e, lang = KB.lang; KB.lang = 'pl';
   console.log('  odwzorowania');

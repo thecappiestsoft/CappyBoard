@@ -1,4 +1,4 @@
-/* KapiBoard – dźwięk: nagranie mikrofonem, plik audio, odtwarzanie na tablicy. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – dźwięk: nagranie mikrofonem, plik audio, odtwarzanie na tablicy. © 2026 CappySoft.pl, licencja MIT
 
    Silnik trzyma w assets tylko obrazy, więc dźwięk jest w polu elementu jako „data:audio/…;base64,…”.
    KB.snd.MAX_S, MAX_B              limit nagrania w sekundach i pliku w bajtach

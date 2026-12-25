@@ -1,4 +1,4 @@
-/* KapiBoard Biologia – szuflada, kwadrat Punnetta, sieć pokarmowa, cykle życia i gotowe ćwiczenia. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Biologia – szuflada, kwadrat Punnetta, sieć pokarmowa, cykle życia i gotowe ćwiczenia. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, L = KB.L, h = KB.h, btn = KB.btn, B = window.KapiBio, P = KB.podpisy, UI = new Map(), LH = 1.25;

@@ -1,4 +1,4 @@
-/* KapiBoard Chemia – wzory, równania, bilansowanie i obliczenia. Działa w przeglądarce i w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Chemia – wzory, równania, bilansowanie i obliczenia. Działa w przeglądarce i w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const E = G.KapiPierwiastki || require('./pierwiastki.js'), C = G.KapiChem = {};

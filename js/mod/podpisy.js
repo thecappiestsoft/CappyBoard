@@ -1,4 +1,4 @@
-/* KapiBoard – podpisy ze strzałkami na ilustracji albo własnym zdjęciu, z ukrywaniem i ćwiczeniem. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – podpisy ze strzałkami na ilustracji albo własnym zdjęciu, z ukrywaniem i ćwiczeniem. © 2026 CappySoft.pl, licencja MIT
 
    Moduł jest samodzielny: potrzebuje tylko silnika (core, render, ui, app). Układ i ocena działają też w Node (testy).
    KB.podpisy.ART[nazwa]                     ilustracje rysowane w kodzie: { name, w, h, draw(c, dark), labels: [{ k, t, x, y, lv, side }] }

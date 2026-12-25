@@ -1,4 +1,4 @@
-/* KapiBoard – język, ikony i klocki interfejsu. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – język, ikony i klocki interfejsu. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB;

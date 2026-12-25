@@ -1,4 +1,4 @@
-/* KapiBoard – tablica Kanban i lista kontrolna z paskiem postępu. Samodzielny moduł; układ i zmiany danych działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – tablica Kanban i lista kontrolna z paskiem postępu. Samodzielny moduł; układ i zmiany danych działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, K = KB.kanban = {}, isPl = () => KB.lang !== 'en', L = s => { const i = s.indexOf('|'); return i < 0 ? s : isPl() ? s.slice(0, i) : s.slice(i + 1); };

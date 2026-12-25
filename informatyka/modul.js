@@ -1,7 +1,7 @@
-/* KapiBoard Informatyka – szuflada, okna i elementy tablicy. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Informatyka – szuflada, okna i elementy tablicy. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
-  const KB = window.KB, F = window.KapiFlow, A = window.KapiAlgo, L = KB.L, h = KB.h, btn = KB.btn, clamp = KB.clamp, own = (o, k, d) => Object.hasOwn(o, k) ? k : d, safe = s => String(s || '').replace(/\s+/g, ' ').replace(/\|/g, '¦').slice(0, 50), obj = v => v && typeof v === 'object' ? v : {};
+  const KB = window.KB, F = window.KapiFlow, A = window.CappyAlgo, L = KB.L, h = KB.h, btn = KB.btn, clamp = KB.clamp, own = (o, k, d) => Object.hasOwn(o, k) ? k : d, safe = s => String(s || '').replace(/\s+/g, ' ').replace(/\|/g, '¦').slice(0, 50), obj = v => v && typeof v === 'object' ? v : {};
   const MONO = 'Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace', uiDark = () => document.documentElement.dataset.theme === 'dark', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pick = n => n ? n[KB.lang === 'en' ? 1 : 0] : '', app = () => KB.app;
 
@@ -305,7 +305,7 @@
     code: () => [h('div', { class: 'menu' }, big('Nowy blok kodu|New code block', () => codeDialog(null, { lang: S.lang }), true)), h('h3', {}, L('Przykłady|Examples')), KB.seg('Język|Language', { py: 'Python', cpp: 'C++', js: 'JavaScript' }, S.lang, v => { S.lang = v; }), h('div', { class: 'menu' }, Object.entries(A.SAMPLES).map(([k, v]) => big(v.name, () => put(make('inf.code', { lang: S.lang, src: A.sample(k, S.lang, KB.lang), title: L(v.name), line: 0 }))))), h('p', { class: 'mu' }, L('Kliknij numer linii na tablicy, aby ją wskazać klasie. Kod się nie uruchamia.|Click a line number on the board to point it out. The code does not run.')), cpu()],
     gfx: () => [h('h3', {}, L('Siatka pikseli|Pixel grid')), h('div', { class: 'menu' }, big('Nowa siatka 16 × 16|New 16 × 16 grid', () => pxDialog(put(make('inf.pixels', { data: { n: 16, px: '' } }))), true)), h('p', { class: 'mu' }, L('Kolor do malowania „rączką” na tablicy:|Colour for painting with the hand tool on the board:')), swat(brush, v => { brush = v; app().refresh(); }), h('h3', {}, L('Barwy|Colours')), h('div', { class: 'menu' }, big('Próbnik RGB, HSL i CMYK|RGB, HSL and CMYK picker', () => colorDialog(null))), h('h3', {}, L('Raster i wektor|Raster and vector')), h('div', { class: 'menu' }, Object.entries(A.SHAPES).map(([k, t]) => big(t, () => put(make('inf.raster', { shape: k, zoom: 1 }))))), h('p', { class: 'mu' }, L('Powiększ ten sam kształt do 8× i porównaj krawędzie.|Zoom the same shape up to 8× and compare the edges.'))]
   }, S = { lang: 'py' };
-  const cpu = () => h('p', { style: 'border-top:1px solid var(--ln);padding-top:10px' }, L('Jak procesor wykonuje program? |How does a processor run a program? '), h('a', { href: 'https://app.cappysoft.pl/KapiSimCPU/', target: '_blank', rel: 'noopener', style: 'color:inherit;font-weight:600' }, L('Otwórz KapiSimCPU|Open KapiSimCPU')));
+  const cpu = () => h('p', { style: 'border-top:1px solid var(--ln);padding-top:10px' }, L('Jak procesor wykonuje program? |How does a processor run a program? '), h('a', { href: 'https://app.cappysoft.pl/CappySimCPU/', target: '_blank', rel: 'noopener', style: 'color:inherit;font-weight:600' }, L('Otwórz CappySimCPU|Open CappySimCPU')));
   const drawer = a => { const T = Object.fromEntries(Object.entries(TABS).filter(([k]) => k !== 'code' || a.level !== 'basic')), t = own(T, String(a.settings.infTab), 'flow'); return h('div', { class: 'inf' }, h('div', { class: 'inf-tabs' }, KB.seg('Pomoce|Tools', T, t, v => { a.settings.infTab = v; a.keep(); a.refresh(); })), VIEW[t]()); };
   window.KapiInformatyka = { drawer };
 })();

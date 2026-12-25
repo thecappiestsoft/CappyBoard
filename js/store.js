@@ -1,4 +1,4 @@
-/* KapiBoard – zapis w przeglądarce (IndexedDB) i pliki. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – zapis w przeglądarce (IndexedDB) i pliki. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB; let dbp = null; const known = new Map();

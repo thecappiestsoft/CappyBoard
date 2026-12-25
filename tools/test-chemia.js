@@ -1,4 +1,4 @@
-/* Testy KapiBoard Chemia: dane pierwiastków, wzory, bilansowanie, obliczenia. Uruchamia je tools/test.js. */
+/* Testy CappyBoard Chemia: dane pierwiastków, wzory, bilansowanie, obliczenia. Uruchamia je tools/test.js. */
 module.exports = ok => {
   const { list, by } = require('../chemia/pierwiastki.js'), C = require('../chemia/chem.js'), code = f => { try { f(); return null; } catch (e) { return e.code; } }, near = (a, b, e = 1e-3) => Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), all = (l, f) => { const b = l.filter(x => !f(x)); return b.length ? (console.log('       ', b.slice(0, 5).map(x => x.sym || JSON.stringify(x)).join(', ')), false) : true; };
   /* --- dane --- */

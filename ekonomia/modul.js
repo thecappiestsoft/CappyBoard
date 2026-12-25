@@ -1,4 +1,4 @@
-/* KapiBoard Ekonomia – szuflada, wykresy z suwakami, SWOT i szablony. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Ekonomia – szuflada, wykresy z suwakami, SWOT i szablony. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, E = KB.eko, SH = KB.sheet, KN = KB.kanban, D = KB.dia, pl = () => KB.lang !== 'en', L = s => { const i = s.indexOf('|'); return i < 0 ? s : pl() ? s.slice(0, i) : s.slice(i + 1); }, { num, money } = E;

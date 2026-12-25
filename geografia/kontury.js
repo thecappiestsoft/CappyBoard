@@ -1,4 +1,4 @@
-/* KapiBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
+/* CappyBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
    Opis zapisu: tools/mapy.js i KB.mapa.decode w js/mod/mapa.js. */
 (typeof window !== 'undefined' ? window : globalThis).KapiKontury = [
 {"id":"swiat","view":"world","pl":"świat","en":"the world","credit":"Kontury: Natural Earth (domena publiczna), granice w polskim ujęciu ze zmianami.|Outlines: Natural Earth (public domain), borders in the Polish view, adapted.","k":100,"areas":[

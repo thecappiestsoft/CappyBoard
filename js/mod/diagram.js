@@ -1,4 +1,4 @@
-/* KapiBoard – mapy myśli i diagramy z automatycznym układem. Układ działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – mapy myśli i diagramy z automatycznym układem. Układ działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, D = KB.dia = {}, clamp = KB.clamp, L = s => s.split('|')[KB.lang === 'en' ? 1 : 0];

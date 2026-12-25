@@ -1,4 +1,4 @@
-/* KapiBoard Matematyka – geometria dynamiczna: jedna konstrukcja to jeden element z punktami i zależnościami. Obliczenia działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Matematyka – geometria dynamiczna: jedna konstrukcja to jeden element z punktami i zależnościami. Obliczenia działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, GE = KB.geo = {}, UNIT = GE.UNIT = 40, isPl = () => KB.lang !== 'en', r3 = v => Math.round(v * 1000) / 1000;

@@ -1,4 +1,4 @@
-/* Testy KapiBoard Informatyka: język schematów, przejście, sprawdzanie, algorytmy, kolorowanie, barwy. Uruchamia je tools/test.js. */
+/* Testy CappyBoard Informatyka: język schematów, przejście, sprawdzanie, algorytmy, kolorowanie, barwy. Uruchamia je tools/test.js. */
 module.exports = (ok, KB) => {
   const F = require('../informatyka/flow.js'), A = require('../informatyka/algo.js'), fs = require('fs'), path = require('path'), code = f => { try { f(); return null; } catch (e) { return e.code; } }, V = o => Object.assign(Object.create(null), o), ev = (s, o) => F.evaluate(F.parseExpr(s), V(o)), all = (l, f) => { const b = l.filter(x => !f(x)); if (b.length) console.log('       ', JSON.stringify(b.slice(0, 4))); return !b.length; };
   /* --- wyrażenia --- */

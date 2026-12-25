@@ -1,4 +1,4 @@
-/* KapiBoard – ćwiczenia: wybór, prawda/fałsz, luki, pary, kolejność, podpisywanie obrazu. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – ćwiczenia: wybór, prawda/fałsz, luki, pary, kolejność, podpisywanie obrazu. © 2026 CappySoft.pl, licencja MIT
 
    Moduł jest samodzielny: potrzebuje tylko silnika (core, render, ui, app). Model i układ działają też w Node (testy).
    KB.cw.KINDS                      rodzaje ćwiczeń: one, many, tf, gaps, pairs, order, label

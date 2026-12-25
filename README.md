@@ -1,10 +1,10 @@
-# KapiBoard
+# CappyBoard
 
-🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [KapiBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapiboard/)
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapiboard/)
 
 **Tablice do lekcji w przeglądarce.** Bez instalacji i konta, działają też bez internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
 
-## KapiBoard: najprostsza tablica
+## CappyBoard: najprostsza tablica
 
 - Pisak z obsługą nacisku rysika, zakreślacz, gumka całych kresek lub fragmentów, wskaźnik laserowy.
 - Tekst, figury, linie, strzałki i obrazy. Wszystko można później przesunąć, obrócić, powiększyć i zablokować.
@@ -12,7 +12,7 @@
 - Tło własne: kolor albo obraz (wypełnij, dopasuj, rozciągnij, kafelki, wyśrodkuj), przypięty do tablicy lub ekranu.
 - Pisaki zmieniają odcień razem z tłem, więc są czytelne na białej i na czarnej tablicy.
 - Wiele stron, prezentacja na pełnym ekranie, zasłona, minutnik i stoper.
-- Zapis w przeglądarce, plik `.kapiboard`, eksport PNG, druk i PDF.
+- Zapis w przeglądarce, plik `.cappyboard`, eksport PNG, druk i PDF.
 - Tryb tablicy szkolnej z dużymi przyciskami.
 
 Bez pokoju nic nie wychodzi z przeglądarki.
@@ -30,7 +30,7 @@ W każdej tablicy przycisk „Udostępnij lub dołącz” otwiera pokój: ucznio
 
 ## Tablice przedmiotowe
 
-Każda ma wszystko, co KapiBoard, oraz szufladę z narzędziami przedmiotu. Trzy poziomy: podstawówka, klasy 7–8 i średnia, średnia i studia. Między tablicami przechodzi się z menu.
+Każda ma wszystko, co CappyBoard, oraz szufladę z narzędziami przedmiotu. Trzy poziomy: podstawówka, klasy 7–8 i średnia, średnia i studia. Między tablicami przechodzi się z menu.
 
 | Tablica | Najważniejsze narzędzia |
 |---|---|
@@ -49,7 +49,7 @@ Opisy tablic ze zrzutami ekranu i wskazówkami dla nauczycieli: [Matematyka](htt
 ## Dla programistów
 
 - `js/core.js` – dokument, geometria, historia i pliki, `js/render.js` – rysowanie i tła, `js/store.js` – zapis, `js/ui.js` – klocki interfejsu, `js/app.js` – obsługa tablicy
-- `js/pokoj.js` – wspólna tablica: co wychodzi do uczniów i co mogą zmienić, `js/kapi-room.js` – niezmieniona kopia modułu KapiRoom
+- `js/pokoj.js` – wspólna tablica: co wychodzi do uczniów i co mogą zmienić, `js/kapi-room.js` – niezmieniona kopia modułu CappyRoom
 - `js/mod/` – moduły używane przez kilka przedmiotów
 - `node tools/test.js` – testy, `node tools/pokoj-browser.js` – wspólna tablica na kilku kartach (potrzebny Chrome lub Edge, bez internetu)
 - `node tools/bundle.js` – wersje w jednym pliku w `dist/`

@@ -1,4 +1,4 @@
-/* KapiBoard – pokój: wspólna tablica z kodem, linkiem i QR (na module js/kapi-room.js). © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – pokój: wspólna tablica z kodem, linkiem i QR (na module js/kapi-room.js). © 2026 CappySoft.pl, licencja MIT
 
    Uczniowie nigdy nie dostają projektu, tylko jego rzut: strony i elementy, które nauczyciel ma teraz odsłonięte.
    – zwykłe elementy (kreska, figura, tekst, obraz) idą jako dane, ale tylko pola z listy FIELDS,
@@ -60,7 +60,7 @@
   if (typeof document === 'undefined') return;
 
   /* ---------- część w przeglądarce ---------- */
-  const { L, h, btn } = KB, K = G.KapiRoom, PUBLIC = 'https://app.cappysoft.pl/KapiBoard/', SELF = document.currentScript && document.currentScript.src, WHY = { mine: 'Możesz zmieniać tylko własne rysunki.|You can only change your own drawings.', locked: 'Tego elementu nie można zmienić.|This element cannot be changed.', cover: 'To miejsce jest teraz zasłonięte.|This area is covered right now.', limit: 'Za dużo rysunków naraz.|Too many drawings at once.' };
+  const { L, h, btn } = KB, K = G.CappyRoom, PUBLIC = 'https://app.cappysoft.pl/CappyBoard/', SELF = document.currentScript && document.currentScript.src, WHY = { mine: 'Możesz zmieniać tylko własne rysunki.|You can only change your own drawings.', locked: 'Tego elementu nie można zmienić.|This element cannot be changed.', cover: 'To miejsce jest teraz zasłonięte.|This area is covered right now.', limit: 'Za dużo rysunków naraz.|Too many drawings at once.' };
   let A = null, room = null, host = null, guest = null, shown = null;
   const inks = new Map(); let inkT = 0;
   const sweep = () => { clearTimeout(inkT); inkT = 0; const now = Date.now(); let ch = false; for (const [k, i] of inks) if (now - i.t > 2500) { inks.delete(k); ch = true; } if (ch) A.overlay(); if (inks.size) inkT = setTimeout(sweep, 700); };
@@ -79,7 +79,7 @@
   /* ================= nauczyciel ================= */
   function hostStart(r) {
     room = r; const opt = Object.assign({ all: false, protect: true }, r.hostData || {}), pub = new Map(), Z = new Map(), pics = new Map(), enc = new Map(), inq = new Set(); let timer = 0, due = 0, vol = 0, volDone = 0, volAt = 0, last = '', cov = null, pages = new Map(), count = r.online;
-    const schedule = ms => { const t = Date.now() + ms; if (timer && due <= t) return; clearTimeout(timer); due = t; timer = setTimeout(() => { timer = 0; try { sync(); } catch (e) { console.error('KapiBoard:', e); } }, ms); };
+    const schedule = ms => { const t = Date.now() + ms; if (timer && due <= t) return; clearTimeout(timer); due = t; timer = setTimeout(() => { timer = 0; try { sync(); } catch (e) { console.error('CappyBoard:', e); } }, ms); };
     const find = (pid, eid) => { const p = A.doc.pages.find(q => R.kid(q.id) === pid); return [p, p && p.els.find(e => R.kid(e.id) === eid)]; };
     r.setEditGuard((who, ch) => { const [, p, e] = String(ch.key).split(':'), own = ch.type === 'set' && !ch.old ? r.doc.entries().filter(([k, v]) => v && v.by === who.id).length : 0; return R.allow(ch, { by: who.id, protect: opt.protect, pages, cover: A.cover(), count: own, hidden: () => !!find(p, e)[1] }); });
     /* zmiany uczniów: wchodzą do projektu i do całej historii, więc „Cofnij” nauczyciela ich nie rusza */

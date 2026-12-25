@@ -1,4 +1,4 @@
-/* KapiBoard – wzory matematyczne w zapisie LaTeX: czytanie, układ na płótnie, okno edycji. Samodzielny moduł; czytanie i układ działają też w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – wzory matematyczne w zapisie LaTeX: czytanie, układ na płótnie, okno edycji. Samodzielny moduł; czytanie i układ działają też w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, WZ = KB.wzory = {}, MAXLEN = 4000, MAXDEEP = 40;

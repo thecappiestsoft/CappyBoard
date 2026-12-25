@@ -1,4 +1,4 @@
-/* KapiBoard – jednostki miar i stałe fizyczne: czytanie zapisu, przeliczanie, wymiar w SI. Samodzielny moduł, działa w Node. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – jednostki miar i stałe fizyczne: czytanie zapisu, przeliczanie, wymiar w SI. Samodzielny moduł, działa w Node. © 2026 CappySoft.pl, licencja MIT
    Funkcje (KB.jed):
    parse('km/h') → { k, off, dim }        k – mnożnik do SI, off – przesunięcie (tylko °C i °F), dim – wykładniki [m, kg, s, A, K, mol, cd, rad]
    convert(72, 'km/h', 'm/s') → 20        rzuca JedError z polem code: unknown, syntax, ambiguous, dim, value, zero

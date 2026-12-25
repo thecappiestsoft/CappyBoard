@@ -1,4 +1,4 @@
-/* KapiBoard – rysowanie tablicy, teł i elementów na płótnie. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – rysowanie tablicy, teł i elementów na płótnie. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, TAU = Math.PI * 2;
@@ -86,7 +86,7 @@
     }) })); return any ? { ...doc, pages, assets } : doc;
   };
   KB.typeOf = e => Object.hasOwn(KB.types, e.type) ? KB.types[e.type] : unknown;
-  KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('KapiBoard:', e.type, err); } c.restore(); };
+  KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('CappyBoard:', e.type, err); } c.restore(); };
   /* o: { doc, page, view, W, H, bg, skip, els, k } – k to gęstość pikseli. */
   KB.paint = (c, o) => {
     const { doc, page, view: v, W, H } = o, k = o.k || 1, dark = o.dark ?? KB.isDark(page.bg); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); if (o.bg !== false) KB.paintBg(c, doc, page.bg, v, W, H);

@@ -1,4 +1,4 @@
-/* KapiBoard Informatyka – schemat blokowy: prosty język, układ łączników, sprawdzanie i przejście krok po kroku.
+/* CappyBoard Informatyka – schemat blokowy: prosty język, układ łączników, sprawdzanie i przejście krok po kroku.
    Działa w przeglądarce i w Node (testy). Tekst bloków nigdy nie trafia do eval: czyta go własny parser. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';

@@ -1,4 +1,4 @@
-/* KapiBoard Matematyka – szuflada: przyrządy, geometria, wzory, wykresy, dane, kalkulator. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Matematyka – szuflada: przyrządy, geometria, wzory, wykresy, dane, kalkulator. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, { L, h, btn } = KB, GE = KB.geo, PR = KB.przyrzady, WZ = KB.wzory, WY = KB.wykres, DA = KB.dane, LV = { basic: 1, mid: 2, adv: 3 };

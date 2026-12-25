@@ -1,4 +1,4 @@
-/* KapiBoard Chemia – dane 118 pierwiastków. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard Chemia – dane 118 pierwiastków. © 2026 CappySoft.pl, licencja MIT
    Źródła (sprawdzone w grudniu 2026):
    - masy atomowe: skrócone standardowe masy atomowe IUPAC/CIAAW, https://www.ciaaw.org/abridged-atomic-weights.htm
    - liczby masowe w nawiasach (brak trwałych izotopów), angielskie nazwy, grupy i okresy: IUPAC Periodic Table of the Elements, 4 maja 2022, https://iupac.org/what-we-do/periodic-table-of-elements/

@@ -1,4 +1,4 @@
-/* KapiBoard Fizyka – obliczenia: wektory, obwody prądu stałego, symulacje ruchu. Działa w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Fizyka – obliczenia: wektory, obwody prądu stałego, symulacje ruchu. Działa w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const F = G.KapiFiz = {}, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), num = (v, d, a, b) => typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;

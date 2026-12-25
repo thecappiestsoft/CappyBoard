@@ -1,4 +1,4 @@
-/* KapiBoard Języki – dzielenie zdań, nazwy części mowy i zdania, litery do pisania po śladzie, zestawy znaków. Działa też w Node. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard Języki – dzielenie zdań, nazwy części mowy i zdania, litery do pisania po śladzie, zestawy znaków. Działa też w Node. © 2026 CappySoft.pl, licencja MIT
    Lista części mowy i zdania: podstawa programowa języka polskiego dla klas IV–VI (https://zpe.gov.pl/podstawa-programowa/szkola-podstawowa/jezyk-polski);
    imiesłów z klas VII–VIII, rodzajnik dodany dla języków obcych. Przypisuje je uczeń lub nauczyciel, aplikacja niczego nie rozpoznaje. */
 (function (G) {

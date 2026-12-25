@@ -1,4 +1,4 @@
-/* KapiBoard Matematyka – kalkulator naukowy. Liczy dokładnie na ułamkach, gdy się da. Obliczenia działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Matematyka – kalkulator naukowy. Liczy dokładnie na ułamkach, gdy się da. Obliczenia działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, K = KB.kalk = {}, W = KB.wykres, isPl = () => KB.lang !== 'en', group = s => s.length > 4 ? s.replace(/\B(?=(\d{3})+$)/g, '\u202f') : s;

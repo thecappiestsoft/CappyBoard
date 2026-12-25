@@ -1,4 +1,4 @@
-/* KapiBoard Informatyka – stany animacji algorytmów, kolorowanie kodu, modele barw i kształty. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Informatyka – stany animacji algorytmów, kolorowanie kodu, modele barw i kształty. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const A = {}, int = v => Math.round(v);
@@ -102,5 +102,5 @@
   A.outline = k => k === 'star' ? [star] : k === 'letter' ? [[[-.2, -.9], [.2, -.9], [.85, .9], [.45, .9], [.31, .5], [-.31, .5], [-.45, .9], [-.85, .9]], [[0, -.42], [.2, .18], [-.2, .18]]] : [Array.from({ length: 180 }, (_, i) => [.94 * Math.cos(i * Math.PI / 90), .94 * Math.sin(i * Math.PI / 90)])];
   A.insideShape = (k, x, y) => { let inn = false; for (const P of A.outline(k)) for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[i], [bx, by] = P[j]; if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inn = !inn; } return inn; };
   A.raster = (k, n) => Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => A.insideShape(k, (i + .5) / n * 2 - 1, (j + .5) / n * 2 - 1)));
-  G.KapiAlgo = A; if (typeof module !== 'undefined' && module.exports) module.exports = A;
+  G.CappyAlgo = A; if (typeof module !== 'undefined' && module.exports) module.exports = A;
 })(typeof window !== 'undefined' ? window : globalThis);

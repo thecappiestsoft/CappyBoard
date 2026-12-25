@@ -1,4 +1,4 @@
-/* KapiBoard Matematyka – linijka, ekierki, kątomierz i cyrkiel jako nakładka SVG oraz obsługa narzędzi geometrii. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Matematyka – linijka, ekierki, kątomierz i cyrkiel jako nakładka SVG oraz obsługa narzędzi geometrii. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, { L, h } = KB, GE = KB.geo, U = GE.UNIT, PR = KB.przyrzady = {}, TAU = Math.PI * 2, RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';

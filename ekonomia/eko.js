@@ -1,4 +1,4 @@
-/* KapiBoard Ekonomia – obliczenia: popyt i podaż, odsetki, próg rentowności. Działa w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Ekonomia – obliczenia: popyt i podaż, odsetki, próg rentowności. Działa w Node. © 2026 CappySoft.pl, licencja MIT */
 /* Podatek od odsetek w Polsce: 19%, art. 30a ust. 1 pkt 3 ustawy o PIT. Stawka jest opcją, domyślnie wyłączoną. */
 (function (G) {
   'use strict';

@@ -1,4 +1,4 @@
-/* KapiBoard Chemia – szuflada, układ okresowy i elementy tablicy. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Chemia – szuflada, układ okresowy i elementy tablicy. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, C = window.KapiChem, P = window.KapiPierwiastki, L = KB.L, h = KB.h, TAU = Math.PI * 2;

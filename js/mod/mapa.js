@@ -1,4 +1,4 @@
-/* KapiBoard – mapa: siatka kartograficzna, kontury, własny obraz, znaki z legendą, warstwa odpowiedzi, skala i pomiar. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – mapa: siatka kartograficzna, kontury, własny obraz, znaki z legendą, warstwa odpowiedzi, skala i pomiar. © 2026 CappySoft.pl, licencja MIT
 
    Moduł jest samodzielny: potrzebuje tylko silnika (core, render, ui, app). Odwzorowania, pomiar, zapis współrzędnych i układ działają też w Node.
    KB.mapa.buttons(app, po)            przyciski do szuflady: mapy konturowe (gdy wczytano kontury), siatki, własny obraz

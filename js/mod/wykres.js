@@ -1,4 +1,4 @@
-/* KapiBoard – wyrażenia (własny parser, bez eval) i wykresy y = f(x) z suwakami. Samodzielny moduł; parser, obliczenia i miejsca zerowe działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – wyrażenia (własny parser, bez eval) i wykresy y = f(x) z suwakami. Samodzielny moduł; parser, obliczenia i miejsca zerowe działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, WY = KB.wykres = {}, isPl = () => KB.lang !== 'en';

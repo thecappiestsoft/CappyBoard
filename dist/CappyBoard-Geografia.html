@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KapiBoard Geografia – tablica do lekcji geografii</title>
-  <meta name="description" content="KapiBoard Geografia – tablica interaktywna w przeglądarce: mapy z legendą, siatka kartograficzna, pomiar odległości, diagram klimatyczny, piramida wieku i obieg wody. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
+  <title>CappyBoard Geografia – tablica do lekcji geografii</title>
+  <meta name="description" content="CappyBoard Geografia – tablica interaktywna w przeglądarce: mapy z legendą, siatka kartograficzna, pomiar odległości, diagram klimatyczny, piramida wieku i obieg wody. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#b04a12">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48Y2xpcFBhdGggaWQ9InQiPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1Ii8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjdCkiPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgZmlsbD0iI2IwNGExMiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTgiIHI9IjE1IiBmaWxsPSIjNGZiM2YwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZmlsbD0iIzdlZDM2YiIgZD0iTTIyIDhjNS00IDEwLTMgMTItMS0xIDQtNSA0LTUgN3MtNCAzLTYgMi00LTQtMS04ek0zNiAxNGM0LTIgOCAwIDkgMyAwIDUtMyA5LTcgMTItMy0zIDAtNi0yLThzLTMtNSAwLTd6TTIzIDIyYzMgMCA1IDMgNCA3LTMtMS02LTQtNC03eiIvPjxwYXRoIGZpbGw9IiM3YTRmMzEiIGQ9Ik0xNyAzOGMtMy0zLTItOCAxLTggMyAwIDUgMyA1IDZ6TTQ3IDM4YzMtMyAyLTgtMS04LTMgMC01IDMtNSA2eiIvPjxwYXRoIGZpbGw9IiNiOTgyNTgiIGQ9Ik0yMyAzM2gxOGM1IDAgNyAzIDggOGwzIDEyYzEgNSAxIDggMSAxMUgxMWMwLTMgMC02IDEtMTFsMy0xMmMxLTUgMy04IDgtOHoiLz48cGF0aCBmaWxsPSIjYTM3MTRiIiBkPSJNMjUgNDVoMTRjNyAwIDkgNCA5IDl2MTBIMTZWNTRjMC01IDItOSA5LTl6Ii8+PHBhdGggZD0iTTE3LjUgNDEuNWg1TTQxLjUgNDEuNWg1IiBzdHJva2U9IiMyYjFhMTAiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjUuNSA0OS41bDEuNSAyLjVNMzguNSA0OS41bC0xLjUgMi41IiBzdHJva2U9IiMzYjI0MTQiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMyIDU0LjV2My41bS02IDEuNWMzIDEgNSAwIDYtMS41IDEgMS41IDMgMi41IDYgMS41IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjI0MTQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+" type="image/svg+xml">
   <style>
-/* KapiBoard – wygląd. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – wygląd. © 2026 CappySoft.pl, licencja MIT */
 :root{--ac:#1f5c45;--on:#fff;--bg:#f3f2ee;--pn:#fff;--tx:#1c1c1c;--mu:#5c5c5c;--ln:#d5d3cc;--hv:#eceae4;--b:44px;color-scheme:light}
 :root[data-theme=dark]{--ac:var(--ac2);--on:#10221a;--bg:#15181b;--pn:#202428;--tx:#f1f1ee;--mu:#b4b8bb;--ln:#3c4247;--hv:#2d3338;color-scheme:dark}
 :root.big{--b:64px;font-size:20px}
@@ -112,7 +112,7 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
   <div id="app"></div>
   <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
   <script>
-/* KapiBoard – model dokumentu, geometria, historia, pliki. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – model dokumentu, geometria, historia, pliki. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {};
@@ -292,7 +292,7 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
 
 </script>
   <script>
-/* KapiBoard – rysowanie tablicy, teł i elementów na płótnie. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – rysowanie tablicy, teł i elementów na płótnie. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, TAU = Math.PI * 2;
@@ -380,7 +380,7 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
     }) })); return any ? { ...doc, pages, assets } : doc;
   };
   KB.typeOf = e => Object.hasOwn(KB.types, e.type) ? KB.types[e.type] : unknown;
-  KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('KapiBoard:', e.type, err); } c.restore(); };
+  KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('CappyBoard:', e.type, err); } c.restore(); };
   /* o: { doc, page, view, W, H, bg, skip, els, k } – k to gęstość pikseli. */
   KB.paint = (c, o) => {
     const { doc, page, view: v, W, H } = o, k = o.k || 1, dark = o.dark ?? KB.isDark(page.bg); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); if (o.bg !== false) KB.paintBg(c, doc, page.bg, v, W, H);
@@ -394,7 +394,7 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
 
 </script>
   <script>
-/* KapiBoard – zapis w przeglądarce (IndexedDB) i pliki. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – zapis w przeglądarce (IndexedDB) i pliki. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB; let dbp = null; const known = new Map();
@@ -428,7 +428,7 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
 
 </script>
   <script>
-/* KapiBoard – język, ikony i klocki interfejsu. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – język, ikony i klocki interfejsu. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB;
@@ -455,14 +455,14 @@ kbd{background:var(--hv);border:1px solid var(--ln);border-radius:5px;padding:1p
 
 </script>
   <script>
-/* KapiRoom 1.1 – pokoje klasowe bez kont i bez własnego serwera, w jednym pliku bez zależności.
+/* CappyRoom 1.1 – pokoje klasowe bez kont i bez własnego serwera, w jednym pliku bez zależności.
    Prowadzący (rzutnik) jest źródłem prawdy; uczestnicy dołączają kodem, linkiem albo kodem QR.
    Treść jest szyfrowana między przeglądarkami. Publiczne brokery MQTT widzą tylko szyfrogramy, a gdy sieć pozwala,
    dane idą bezpośrednio (WebRTC). Opis API, modelu bezpieczeństwa i ograniczeń: README.md.
-   Klient MQTT i pomysł z przekaźnikiem: KapiPlanner; generator QR: CappyCad (oba CappySoft.pl, MIT).
+   Klient MQTT i pomysł z przekaźnikiem: CappyPlanner; generator QR: CappyCad (oba CappySoft.pl, MIT).
    Licencja MIT. © 2026 CappySoft.pl */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.KapiRoom = factory();
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.CappyRoom = factory();
 })(typeof self !== 'undefined' ? self : globalThis, function () {
 'use strict';
 const VERSION = '1.1.0';
@@ -543,7 +543,7 @@ class Emitter {
   /** nasłuch; zwraca funkcję, która go wyłącza */
   on(ev, fn) { for (const e of ev.split(' ')) { if (!this._l.has(e)) this._l.set(e, new Set()); this._l.get(e).add(fn); } return () => this.off(ev, fn); }
   off(ev, fn) { for (const e of ev.split(' ')) { const s = this._l.get(e); if (s) s.delete(fn); } }
-  emit(ev, arg) { const s = this._l.get(ev); if (s) for (const fn of [...s]) { try { fn(arg); } catch (e) { console.error('KapiRoom:', ev, e); } } }
+  emit(ev, arg) { const s = this._l.get(ev); if (s) for (const fn of [...s]) { try { fn(arg); } catch (e) { console.error('CappyRoom:', ev, e); } } }
 }
 /** zegar, który nie zwalnia w karcie schowanej w tle (Worker); gdy Worker niedostępny – zwykły interwał */
 function ticker(ms, fn) {
@@ -557,7 +557,7 @@ function ticker(ms, fn) {
   const iv = setInterval(fn, ms); return () => clearInterval(iv);
 }
 /** zadania asynchroniczne po kolei, żeby wiadomości się nie wyprzedzały */
-const serial = () => { let p = Promise.resolve(); return fn => (p = p.then(fn).catch(e => { if (!e || !/^(Operation|Data|Syntax)Error$/.test(e.name)) console.warn('KapiRoom:', e); })); };
+const serial = () => { let p = Promise.resolve(); return fn => (p = p.then(fn).catch(e => { if (!e || !/^(Operation|Data|Syntax)Error$/.test(e.name)) console.warn('CappyRoom:', e); })); };
 
 /* ============ kryptografia ============ */
 const EC = { name: 'ECDH', namedCurve: 'P-256' }, DS = { name: 'ECDSA', namedCurve: 'P-256' }, SG = { name: 'ECDSA', hash: 'SHA-256' };
@@ -1269,7 +1269,7 @@ class Host extends Emitter {
   _unique(n, me) { const t = new Set([...this._people.values()].filter(p => p !== me).map(p => p.nick && p.nick.toLowerCase())); let k = n; for (let i = 2; t.has(k.toLowerCase()); i++) k = n + ' ' + i; return k; }
   _smallest() { const c = new Map(this._teams.map(t => [t.id, 0])); for (const p of this._people.values()) if (c.has(p.team)) c.set(p.team, c.get(p.team) + 1); return [...c].sort((a, b) => a[1] - b[1])[0][0]; }
   _view(p) { return { id: p.id, nick: p.nick, want: p.want, team: p.team, pilot: p.pilot, role: this._roleOf(p), online: p.on, version: p.ver || '', via: dcOpen(p) ? 'p2p' : 'relay', data: p.data }; }
-  _need(id) { const p = this._people.get(id); if (!p) throw new Error('KapiRoom: nie ma uczestnika ' + id); return p; }
+  _need(id) { const p = this._people.get(id); if (!p) throw new Error('CappyRoom: nie ma uczestnika ' + id); return p; }
 
   /* ---- API: pokój ---- */
   /** kod do pokazania na rzutniku, np. K7MX-4QTR */
@@ -1336,7 +1336,7 @@ class Host extends Emitter {
   /* ---- API: głosowanie ---- */
   /** { question, options: [{ id, text, ... }], seconds, anonymous, pick, allowChange, autoClose, meta, validate(osoba, wybór) } */
   openRound(o) {
-    if (this._round && this._round.open) this.closeRound('replaced'); const opts = (o.options || []).map((x, i) => (typeof x === 'object' ? Object.assign({}, clone(x), { id: String(x.id != null ? x.id : i) }) : { id: String(i), text: String(x) })); if (opts.length < 2 || new Set(opts.map(x => x.id)).size !== opts.length) throw new Error('KapiRoom: runda potrzebuje co najmniej dwóch odpowiedzi o różnych id');
+    if (this._round && this._round.open) this.closeRound('replaced'); const opts = (o.options || []).map((x, i) => (typeof x === 'object' ? Object.assign({}, clone(x), { id: String(x.id != null ? x.id : i) }) : { id: String(i), text: String(x) })); if (opts.length < 2 || new Set(opts.map(x => x.id)).size !== opts.length) throw new Error('CappyRoom: runda potrzebuje co najmniej dwóch odpowiedzi o różnych id');
     this._round = { id: b64(rnd(6)), question: o.question == null ? '' : clone(o.question), options: opts, open: true, startedAt: Date.now(), endsAt: o.seconds ? Date.now() + o.seconds * 1000 : 0, anonymous: !!o.anonymous, pick: Math.max(1, Math.min(opts.length, o.pick || 1)), allowChange: !o.anonymous && o.allowChange !== false, autoClose: !!o.autoClose, meta: clone(o.meta), result: null, votes: new Map(), voted: new Set(), tally: {}, why: '', validate: o.validate || null };
     this._touch('v'); this.emit('round', this.round); return this.round;
   }
@@ -1561,7 +1561,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard – pokój: wspólna tablica z kodem, linkiem i QR (na module js/kapi-room.js). © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – pokój: wspólna tablica z kodem, linkiem i QR (na module js/kapi-room.js). © 2026 CappySoft.pl, licencja MIT
 
    Uczniowie nigdy nie dostają projektu, tylko jego rzut: strony i elementy, które nauczyciel ma teraz odsłonięte.
    – zwykłe elementy (kreska, figura, tekst, obraz) idą jako dane, ale tylko pola z listy FIELDS,
@@ -1623,7 +1623,7 @@ return {
   if (typeof document === 'undefined') return;
 
   /* ---------- część w przeglądarce ---------- */
-  const { L, h, btn } = KB, K = G.KapiRoom, PUBLIC = 'https://app.cappysoft.pl/KapiBoard/', SELF = document.currentScript && document.currentScript.src, WHY = { mine: 'Możesz zmieniać tylko własne rysunki.|You can only change your own drawings.', locked: 'Tego elementu nie można zmienić.|This element cannot be changed.', cover: 'To miejsce jest teraz zasłonięte.|This area is covered right now.', limit: 'Za dużo rysunków naraz.|Too many drawings at once.' };
+  const { L, h, btn } = KB, K = G.CappyRoom, PUBLIC = 'https://app.cappysoft.pl/CappyBoard/', SELF = document.currentScript && document.currentScript.src, WHY = { mine: 'Możesz zmieniać tylko własne rysunki.|You can only change your own drawings.', locked: 'Tego elementu nie można zmienić.|This element cannot be changed.', cover: 'To miejsce jest teraz zasłonięte.|This area is covered right now.', limit: 'Za dużo rysunków naraz.|Too many drawings at once.' };
   let A = null, room = null, host = null, guest = null, shown = null;
   const inks = new Map(); let inkT = 0;
   const sweep = () => { clearTimeout(inkT); inkT = 0; const now = Date.now(); let ch = false; for (const [k, i] of inks) if (now - i.t > 2500) { inks.delete(k); ch = true; } if (ch) A.overlay(); if (inks.size) inkT = setTimeout(sweep, 700); };
@@ -1642,7 +1642,7 @@ return {
   /* ================= nauczyciel ================= */
   function hostStart(r) {
     room = r; const opt = Object.assign({ all: false, protect: true }, r.hostData || {}), pub = new Map(), Z = new Map(), pics = new Map(), enc = new Map(), inq = new Set(); let timer = 0, due = 0, vol = 0, volDone = 0, volAt = 0, last = '', cov = null, pages = new Map(), count = r.online;
-    const schedule = ms => { const t = Date.now() + ms; if (timer && due <= t) return; clearTimeout(timer); due = t; timer = setTimeout(() => { timer = 0; try { sync(); } catch (e) { console.error('KapiBoard:', e); } }, ms); };
+    const schedule = ms => { const t = Date.now() + ms; if (timer && due <= t) return; clearTimeout(timer); due = t; timer = setTimeout(() => { timer = 0; try { sync(); } catch (e) { console.error('CappyBoard:', e); } }, ms); };
     const find = (pid, eid) => { const p = A.doc.pages.find(q => R.kid(q.id) === pid); return [p, p && p.els.find(e => R.kid(e.id) === eid)]; };
     r.setEditGuard((who, ch) => { const [, p, e] = String(ch.key).split(':'), own = ch.type === 'set' && !ch.old ? r.doc.entries().filter(([k, v]) => v && v.by === who.id).length : 0; return R.allow(ch, { by: who.id, protect: opt.protect, pages, cover: A.cover(), count: own, hidden: () => !!find(p, e)[1] }); });
     /* zmiany uczniów: wchodzą do projektu i do całej historii, więc „Cofnij” nauczyciela ich nie rusza */
@@ -1778,7 +1778,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard – obsługa tablicy: narzędzia, zaznaczanie, tła, strony, prezentacja. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – obsługa tablicy: narzędzia, zaznaczanie, tła, strony, prezentacja. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, L = KB.L, h = KB.h, btn = KB.btn, $ = s => document.querySelector(s), root = document.documentElement;
@@ -1839,10 +1839,10 @@ return {
   }
   async function flush() { finishEdit(); if (status && saveT) await save(); }
   function openDoc(d, saved) { finishEdit(); d = { ...d, pages: d.pages.map(p => ({ ...p, els: p.els.map(e => e.type === 'text' ? KB.fitText(e) : e) })) }; H.reset(d); pi = 0; sel.clear(); views.clear(); thumbAt = 0; KB.pref('last.' + APP.id, d.id); changed(); clearTimeout(saveT); if (saved) status('Zapisano w przeglądarce|Saved in this browser'); else save(); }
-  const ERR = { json: 'To nie jest plik KapiBoard albo jest uszkodzony.|This is not a KapiBoard file, or it is damaged.', format: 'To nie jest plik KapiBoard.|This is not a KapiBoard file.', newer: 'Ten plik pochodzi z nowszej wersji KapiBoard. Odśwież aplikację.|This file comes from a newer KapiBoard. Refresh the app.', image: 'Nie udało się odczytać obrazu. Użyj PNG, JPEG, WebP lub SVG.|Could not read the image. Use PNG, JPEG, WebP or SVG.', big: 'Plik jest za duży (limit 40 MB).|The file is too large (40 MB limit).' };
+  const ERR = { json: 'To nie jest plik CappyBoard albo jest uszkodzony.|This is not a CappyBoard file, or it is damaged.', format: 'To nie jest plik CappyBoard.|This is not a CappyBoard file.', newer: 'Ten plik pochodzi z nowszej wersji CappyBoard. Odśwież aplikację.|This file comes from a newer CappyBoard. Refresh the app.', image: 'Nie udało się odczytać obrazu. Użyj PNG, JPEG, WebP lub SVG.|Could not read the image. Use PNG, JPEG, WebP or SVG.', big: 'Plik jest za duży (limit 40 MB).|The file is too large (40 MB limit).' };
   const fail = e => { console.error(e); KB.toast(ERR[e.code] || 'Coś się nie udało. Spróbuj ponownie.|Something went wrong. Please try again.', 6000); };
   async function openFile(f) { if (!f) return; try { if (f.size > 200e6) throw new KB.FileError('big'); let d = KB.parse(await f.text()); await flush(); /* ten sam projekt w przeglądarce zostaje, plik otwiera się obok */ const known = (await KB.store.list().catch(() => [])).some(m => m.id === d.id); if (known) d = { ...d, id: KB.uid() }; openDoc(d); KB.toast('Otwarto plik.|File opened.'); } catch (e) { fail(e); } }
-  function saveFile() { finishEdit(); KB.download(new Blob([JSON.stringify(KB.pack({ ...KB.withPreviews(doc()), updatedAt: new Date().toISOString() }))], { type: 'application/json' }), KB.fileName(doc().title, '.kapiboard')); KB.toast('Zapisano plik .kapiboard.|Saved a .kapiboard file.'); }
+  function saveFile() { finishEdit(); KB.download(new Blob([JSON.stringify(KB.pack({ ...KB.withPreviews(doc()), updatedAt: new Date().toISOString() }))], { type: 'application/json' }), KB.fileName(doc().title, '.cappyboard')); KB.toast('Zapisano plik .cappyboard.|Saved a .cappyboard file.'); }
   async function newDoc() { await flush(); openDoc(KB.newDoc()); }
 
   /* ---------- widok ---------- */
@@ -2058,14 +2058,14 @@ return {
     d.addEventListener('dragover', e => e.preventDefault()); d.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) useImg(f); }); d.addEventListener('close', () => { commit(); dockUI(); }); draw();
   }
   /* Pozostałe tablice serii. W wersji jednoplikowej nie ma sąsiednich folderów, więc listy nie pokazujemy. */
-  const SERIES = [['board', '', 'KapiBoard'], ['matematyka', 'matematyka/', 'Matematyka|Math'], ['fizyka', 'fizyka/', 'Fizyka|Physics'], ['chemia', 'chemia/', 'Chemia|Chemistry'], ['biologia', 'biologia/', 'Biologia|Biology'], ['geografia', 'geografia/', 'Geografia|Geography'], ['historia', 'historia/', 'Historia|History'], ['informatyka', 'informatyka/', 'Informatyka|Computing'], ['jezyki', 'jezyki/', 'Języki|Languages'], ['ekonomia', 'ekonomia/', 'Ekonomia|Economics']];
+  const SERIES = [['board', '', 'CappyBoard'], ['matematyka', 'matematyka/', 'Matematyka|Math'], ['fizyka', 'fizyka/', 'Fizyka|Physics'], ['chemia', 'chemia/', 'Chemia|Chemistry'], ['biologia', 'biologia/', 'Biologia|Biology'], ['geografia', 'geografia/', 'Geografia|Geography'], ['historia', 'historia/', 'Historia|History'], ['informatyka', 'informatyka/', 'Informatyka|Computing'], ['jezyki', 'jezyki/', 'Języki|Languages'], ['ekonomia', 'ekonomia/', 'Ekonomia|Economics']];
   function series() {
     if (!$('link[rel=manifest]') || !/^https?:$/.test(location.protocol)) return ''; const up = APP.id === 'board' ? './' : '../';
-    return h('div', { class: 'series' }, h('h3', {}, L('Tablice KapiBoard|KapiBoard boards')), h('div', { class: 'tiles' }, SERIES.map(([id, dir, n]) => h('a', { class: 'tile', href: up + dir, 'aria-current': id === APP.id ? 'page' : null, onclick: async e => { if (id === APP.id) { e.preventDefault(); return; } e.preventDefault(); await flush(); location.href = up + dir; } }, h('img', { src: up + dir + 'icon.svg', alt: '' }), L(n)))));
+    return h('div', { class: 'series' }, h('h3', {}, L('Tablice CappyBoard|CappyBoard boards')), h('div', { class: 'tiles' }, SERIES.map(([id, dir, n]) => h('a', { class: 'tile', href: up + dir, 'aria-current': id === APP.id ? 'page' : null, onclick: async e => { if (id === APP.id) { e.preventDefault(); return; } e.preventDefault(); await flush(); location.href = up + dir; } }, h('img', { src: up + dir + 'icon.svg', alt: '' }), L(n)))));
   }
   function menu() {
     const d = KB.dialog('Menu|Menu', []), go = (icon, t, f) => h('button', { type: 'button', class: 'b', onclick: () => { d.close(); f(); } }, KB.icon(icon), L(t));
-    d.querySelector('.body').append(h('div', { class: 'cols' }, h('div', { class: 'menu' }, h('h3', {}, L('Plik|File')), go('plus', 'Nowa tablica|New board', newDoc), go('pages', 'Moje tablice|My boards', listDialog), KB.room && KB.room.ready() && go('share', 'Udostępnij lub dołącz|Share or join', KB.room.dialog), go('front', 'Otwórz plik|Open file', async () => openFile(await KB.pickFile('.kapiboard,.json'))), go('back', 'Zapisz do pliku|Save to file', saveFile), go('image', 'Eksport PNG|Export PNG', () => exportDialog('png')), go('copy', 'Drukuj lub zapisz PDF|Print or save PDF', () => exportDialog('pdf'))),
+    d.querySelector('.body').append(h('div', { class: 'cols' }, h('div', { class: 'menu' }, h('h3', {}, L('Plik|File')), go('plus', 'Nowa tablica|New board', newDoc), go('pages', 'Moje tablice|My boards', listDialog), KB.room && KB.room.ready() && go('share', 'Udostępnij lub dołącz|Share or join', KB.room.dialog), go('front', 'Otwórz plik|Open file', async () => openFile(await KB.pickFile('.cappyboard,.kapiboard,.json'))), go('back', 'Zapisz do pliku|Save to file', saveFile), go('image', 'Eksport PNG|Export PNG', () => exportDialog('png')), go('copy', 'Drukuj lub zapisz PDF|Print or save PDF', () => exportDialog('pdf'))),
       h('div', {}, h('h3', {}, L('Ustawienia|Settings')), h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: set.big, onchange: e => { set.big = e.target.checked; if (set.big) { set.size = Math.max(set.size, 7); set.tsize = Math.max(set.tsize, 40); } else { set.size = 4; set.tsize = 28; } keep(); applyLook(); dockUI(); } }), L('Tryb tablicy szkolnej (duże przyciski)|Classroom mode (large buttons)')), h('p', {}, L('Wygląd|Theme')), KB.seg('Wygląd|Theme', { auto: 'Jak w systemie|System', light: 'Jasny|Light', dark: 'Ciemny|Dark' }, set.theme, v => { set.theme = v; keep(); applyLook(); topUI(); }), h('p', {}, L('Pasek narzędzi|Toolbar')), KB.seg('Pasek narzędzi|Toolbar', { left: 'Po lewej|Left', right: 'Po prawej|Right' }, set.side, v => { set.side = v; keep(); applyLook(); }), h('p', {}, L('Język|Language')), KB.seg('Język|Language', { pl: 'Polski', en: 'English' }, KB.lang, v => { d.close(); setLang(v); }),
         h('div', { class: 'menu', style: 'margin-top:14px' }, go('select', 'Lista elementów|List of elements', elementsDialog), go('text', 'Pomoc i skróty|Help and shortcuts', help)))), series());
   }
@@ -2113,7 +2113,7 @@ return {
   function key(e) {
     if (document.querySelector('dialog[open]')) return; const inField = e.target.closest && e.target.closest('input,textarea,select'), m = e.ctrlKey || e.metaKey, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (guest && (k === 'F5' || m && ['s', 'o', 'g'].includes(k))) { if (m) e.preventDefault(); return; }
-    if (m && k === 's') { e.preventDefault(); saveFile(); return; } if (m && k === 'o') { e.preventDefault(); KB.pickFile('.kapiboard,.json').then(openFile); return; } if (k === 'F5' && !m && !e.shiftKey) { e.preventDefault(); presenting ? endPresent() : present(); return; } if (inField) return;
+    if (m && k === 's') { e.preventDefault(); saveFile(); return; } if (m && k === 'o') { e.preventDefault(); KB.pickFile('.cappyboard,.kapiboard,.json').then(openFile); return; } if (k === 'F5' && !m && !e.shiftKey) { e.preventDefault(); presenting ? endPresent() : present(); return; } if (inField) return;
     if (m) { if (e.altKey) return; const f = { z: e.shiftKey ? redo : undo, y: redo, d: duplicate, g: e.shiftKey ? ungroup : () => sel.size > 1 && groupSel(), a: () => { setTool('select'); select(els().filter(o => !o.locked).map(o => o.id)); } }[k]; if (f) { e.preventDefault(); f(); } return; }
     if (e.altKey) return; const onBtn = e.target.closest && e.target.closest('button'), T = { v: 'select', h: 'hand', p: 'pen', m: 'mark', e: 'erase', t: 'text', k: 'laser' }, S = { r: 'rect', o: 'ellipse', l: 'line', a: 'arrow' };
     if (T[k]) { setTool(T[k]); return; } if (S[k]) { setTool('shape', S[k]); return; }
@@ -2132,7 +2132,7 @@ return {
     ov.setAttribute('aria-label', L('Tablica. Naciśnij F5, aby prezentować, lub otwórz Menu, aby zobaczyć listę elementów i skróty.|Board. Press F5 to present, or open the Menu for a list of elements and shortcuts.')); $('.tools').setAttribute('aria-label', L('Narzędzia|Tools')); $('.dock').setAttribute('aria-label', L('Opcje narzędzia|Tool options')); $('.pages').setAttribute('aria-label', L('Strony i widok|Pages and view')); topUI(); toolsUI(); dockUI(); pagesUI(); drawerUI(); status('Gotowe|Ready'); redraw();
   }
   KB.start = async cfg => {
-    APP = Object.assign({ id: 'board', name: 'KapiBoard', accent: '#1f5c45', accentDark: '#7fd6b0' }, cfg); const fresh = KB.newDoc; KB.newDoc = t => { const d = fresh(t); if (APP.id !== 'board') d.modules = ['core', APP.id]; return d; }; H = new KB.History(KB.newDoc());
+    APP = Object.assign({ id: 'board', name: 'CappyBoard', accent: '#1f5c45', accentDark: '#7fd6b0' }, cfg); const fresh = KB.newDoc; KB.newDoc = t => { const d = fresh(t); if (APP.id !== 'board') d.modules = ['core', APP.id]; return d; }; H = new KB.History(KB.newDoc());
     KB.app = { get doc() { return doc(); }, get page() { return page(); }, get els() { return els(); }, get selected() { return selected(); }, get level() { return set.level; }, get tool() { return tool; }, get dark() { return dark(); }, get color() { return set.color; }, get size() { return set.size; }, get tsize() { return set.tsize; }, settings: set, keep, add: (l, o) => { l = [].concat(l); return add(l.length === 1 ? [place(l[0])] : l, o); }, select, commit, patch, setTool, redraw: () => { redraw(); S('touch', true); }, middle, shut: () => { if (APP.fold && innerWidth <= 640 && !set.mini) { set.mini = true; keep(); drawerUI(); } }, refresh: () => { drawerUI(); dockUI(); }, dock: dockUI, addAsset, addPage, remove: ids => { const s = new Set([].concat(ids)); commit(withEls(els().filter(e => !s.has(e.id)))); }, setBg: bg => commit(KB.withPage(doc(), pi, { bg })), live: f => { H.live(withEls(els().map(f))); redraw(); }, replace: e => commit(withEls(els().map(o => o.id === e.id ? e : o))), view, fit: fitAll, status, goPage, save, openDoc, newDoc, swatches,
       /* dla js/pokoj.js */ rebase, reset, setGuest, cover, flush, topUI, toggleCover, get guest() { return guest; }, get busy() { return !!act || !!editing; }, get index() { return pi; }, get board() { return APP.id; }, get single() { return !$('link[rel=manifest]'); }, get box() { const v = view(); return v.auto || { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z }; }, showBox: b => setView(fitView(b)), overlay: () => { odirty = true; }, point: (x, y) => { const v = view(); laser.push({ x: (x - v.x) * v.z, y: (y - v.y) * v.z, t: performance.now(), k: 'r' }); odirty = true; } };
     build(); KB.onImage = KB.app.redraw; new ResizeObserver(resize).observe(stage); resize();
@@ -2151,7 +2151,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard – mapa: siatka kartograficzna, kontury, własny obraz, znaki z legendą, warstwa odpowiedzi, skala i pomiar. © 2026 CappySoft.pl, licencja MIT
+/* CappyBoard – mapa: siatka kartograficzna, kontury, własny obraz, znaki z legendą, warstwa odpowiedzi, skala i pomiar. © 2026 CappySoft.pl, licencja MIT
 
    Moduł jest samodzielny: potrzebuje tylko silnika (core, render, ui, app). Odwzorowania, pomiar, zapis współrzędnych i układ działają też w Node.
    KB.mapa.buttons(app, po)            przyciski do szuflady: mapy konturowe (gdy wczytano kontury), siatki, własny obraz
@@ -2400,7 +2400,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
+/* CappyBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
    Opis zapisu: tools/mapy.js i KB.mapa.decode w js/mod/mapa.js. */
 (typeof window !== 'undefined' ? window : globalThis).KapiKontury = [
 {"id":"swiat","view":"world","pl":"świat","en":"the world","credit":"Kontury: Natural Earth (domena publiczna), granice w polskim ujęciu ze zmianami.|Outlines: Natural Earth (public domain), borders in the Polish view, adapted.","k":100,"areas":[
@@ -3250,7 +3250,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard Geografia – obliczenia i sprawdzone dane: klimat, ludność, miasta. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Geografia – obliczenia i sprawdzone dane: klimat, ludność, miasta. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, E = G.KapiGeografia = {}, en = () => KB.lang === 'en', arr = v => Array.isArray(v) ? v : [], fin = v => typeof v === 'number' && isFinite(v);
@@ -3312,7 +3312,7 @@ return {
 
 </script>
   <script>
-/* KapiBoard Geografia – diagram klimatyczny, piramida wieku, obieg wody, róża kierunków i szuflada. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Geografia – diagram klimatyczny, piramida wieku, obieg wody, róża kierunków i szuflada. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, E = G.KapiGeografia, M = KB.mapa, TY = KB.types || {}, h = KB.h, clamp = KB.clamp, L = s => { const i = s.indexOf('|'); return i < 0 ? s : KB.lang === 'en' ? s.slice(i + 1) : s.slice(0, i); };
@@ -3448,6 +3448,6 @@ return {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
-  <script>KB.start({ id: 'geografia', name: 'KapiBoard Geografia|KapiBoard Geography', short: 'Geografia|Geography', tagline: 'tablica do geografii|a geography board', accent: '#b04a12', accentDark: '#f0a878', icon: null, fold: true, levels: true, sw: '../sw.js', drawer: KapiGeografia.drawer, onchange: KB.mapa.sync });</script>
+  <script>KB.start({ id: 'geografia', name: 'CappyBoard Geografia|CappyBoard Geography', short: 'Geografia|Geography', tagline: 'tablica do geografii|a geography board', accent: '#b04a12', accentDark: '#f0a878', icon: null, fold: true, levels: true, sw: '../sw.js', drawer: KapiGeografia.drawer, onchange: KB.mapa.sync });</script>
 </body>
 </html>

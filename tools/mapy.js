@@ -61,7 +61,7 @@ function build(src) {
     return { id: c.id, view: c.view, pl: c.pl, en: c.en, credit: CREDIT, k: c.k, areas, lines: rivers };
   }).filter(k => k.areas.length || k.lines.length);
 }
-const text = K => `/* KapiBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
+const text = K => `/* CappyBoard Geografia – kontury map. Plik utworzony przez tools/mapy.js z danych Natural Earth (domena publiczna, naturalearthdata.com). Nie zmieniaj ręcznie.
    Opis zapisu: tools/mapy.js i KB.mapa.decode w js/mod/mapa.js. */
 (typeof window !== 'undefined' ? window : globalThis).KapiKontury = [\n${K.map(k => { const { areas, lines, ...r } = k, l = a => a.map(o => JSON.stringify(o)).join(',\n'); return `${JSON.stringify(r).slice(0, -1)},"areas":[\n${l(areas)}],"lines":[\n${l(lines)}]}`; }).join(',\n')}\n];\n`.replace(/\u2028|\u2029/g, ' ');
 module.exports = { build, text, clipRing, clipLine, simplify, outline, FILES };

@@ -1,4 +1,4 @@
-/* KapiBoard Fizyka – szuflada, wektory, obwody i symulacje na tablicy. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Fizyka – szuflada, wektory, obwody i symulacje na tablicy. © 2026 CappySoft.pl, licencja MIT */
 (function () {
   'use strict';
   const KB = window.KB, F = window.KapiFiz, J = KB.jed, WZ = KB.wzory, L = KB.L, h = KB.h, btn = KB.btn, TAU = Math.PI * 2, NB = '\u00a0', GRID = 40;

@@ -1,4 +1,4 @@
-/* KapiBoard – model dokumentu, geometria, historia, pliki. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – model dokumentu, geometria, historia, pliki. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {};

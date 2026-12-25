@@ -1,4 +1,4 @@
-/* KapiBoard – dane i statystyka: tabela, średnia, mediana, dominanta, rozstęp, wykres słupkowy, histogram, CSV. Samodzielny moduł; obliczenia i CSV działają w Node. © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard – dane i statystyka: tabela, średnia, mediana, dominanta, rozstęp, wykres słupkowy, histogram, CSV. Samodzielny moduł; obliczenia i CSV działają w Node. © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB = G.KB || {}, DA = KB.dane = {}, isPl = () => KB.lang !== 'en'; DA.MAX = 1000;

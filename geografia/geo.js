@@ -1,4 +1,4 @@
-/* KapiBoard Geografia – obliczenia i sprawdzone dane: klimat, ludność, miasta. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappyBoard Geografia – obliczenia i sprawdzone dane: klimat, ludność, miasta. Działa też w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
   'use strict';
   const KB = G.KB, E = G.KapiGeografia = {}, en = () => KB.lang === 'en', arr = v => Array.isArray(v) ? v : [], fin = v => typeof v === 'number' && isFinite(v);
