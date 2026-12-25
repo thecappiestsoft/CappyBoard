@@ -1,6 +1,6 @@
 # CappyBoard
 
-🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapiboard/)
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyBoard na CappySoft.pl](https://cappysoft.pl/2026/12/22/cappyboard/)
 
 **Tablice do lekcji w przeglądarce.** Bez instalacji i konta, działają też bez internetu, po polsku i po angielsku, z trybem jasnym i ciemnym.
 
@@ -44,7 +44,7 @@ Każda ma wszystko, co CappyBoard, oraz szufladę z narzędziami przedmiotu. Trz
 | [Języki](jezyki/) | części mowy i zdania, luki, pary, karty słówek z nagraniem, pisanie po śladzie |
 | [Ekonomia](ekonomia/) | arkusz z formułami, popyt i podaż, odsetki, budżet, kanban i listy kontrolne |
 
-Opisy tablic ze zrzutami ekranu i wskazówkami dla nauczycieli: [Matematyka](https://cappysoft.pl/2026/12/22/kapiboard-matematyka/) · [Fizyka](https://cappysoft.pl/2026/12/22/kapiboard-fizyka/) · [Chemia](https://cappysoft.pl/2026/12/22/kapiboard-chemia/) · [Biologia](https://cappysoft.pl/2026/12/22/kapiboard-biologia/) · [Geografia](https://cappysoft.pl/2026/12/22/kapiboard-geografia/) · [Historia](https://cappysoft.pl/2026/12/22/kapiboard-historia/) · [Informatyka](https://cappysoft.pl/2026/12/22/kapiboard-informatyka/) · [Języki](https://cappysoft.pl/2026/12/22/kapiboard-jezyki/) · [Ekonomia](https://cappysoft.pl/2026/12/22/kapiboard-ekonomia/).
+Opisy tablic ze zrzutami ekranu i wskazówkami dla nauczycieli: [Matematyka](https://cappysoft.pl/2026/12/22/cappyboard-matematyka/) · [Fizyka](https://cappysoft.pl/2026/12/22/cappyboard-fizyka/) · [Chemia](https://cappysoft.pl/2026/12/22/cappyboard-chemia/) · [Biologia](https://cappysoft.pl/2026/12/22/cappyboard-biologia/) · [Geografia](https://cappysoft.pl/2026/12/22/cappyboard-geografia/) · [Historia](https://cappysoft.pl/2026/12/22/cappyboard-historia/) · [Informatyka](https://cappysoft.pl/2026/12/22/cappyboard-informatyka/) · [Języki](https://cappysoft.pl/2026/12/22/cappyboard-jezyki/) · [Ekonomia](https://cappysoft.pl/2026/12/22/cappyboard-ekonomia/).
 
 ## Dla programistów
 
