@@ -11,7 +11,7 @@
 
   /* ---------- część bez przeglądarki (testy: tools/test-pokoj.js) ---------- */
   const ID = /^[\w-]{1,80}$/, HEX = /^#[0-9a-f]{6}$/i, KINDS = ['rect', 'ellipse', 'triangle', 'diamond', 'star', 'line', 'arrow'];
-  const POS = ['x', 'y', 'w', 'h', 'rot', 'opacity'], FIELDS = R.FIELDS = { stroke: [...POS, 'color', 'size', 'hl', 'bw', 'bh', 'pts'], shape: [...POS, 'kind', 'color', 'size', 'fill'], text: [...POS, 'text', 'color', 'size', 'bold', 'italic', 'align', 'wrap'], image: [...POS, 'asset'], pic: [...POS, 'asset'] };
+  const POS = ['x', 'y', 'w', 'h', 'rot', 'opacity', 'alt'], FIELDS = R.FIELDS = { stroke: [...POS, 'color', 'size', 'hl', 'bw', 'bh', 'pts'], shape: [...POS, 'kind', 'color', 'size', 'fill'], text: [...POS, 'text', 'color', 'size', 'bold', 'italic', 'align', 'wrap'], image: [...POS, 'asset'], pic: [...POS, 'asset'] };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), r2 = v => Math.round(v * 100) / 100, NUM = { x: 1e7, y: 1e7, w: 1e7, h: 1e7, bw: 1e7, bh: 1e7, rot: 1e3 };
   /** nazwa bezpieczna w kluczu; nietypowe nazwy z cudzych plików zamienia na skrót */
   R.kid = id => { if (ID.test(id)) return id; let a = 5381, b = 52711; for (const c of String(id)) { a = (a * 33 ^ c.codePointAt(0)) >>> 0; b = (b * 31 + c.codePointAt(0)) >>> 0; } return 'h-' + a.toString(36) + b.toString(36); };
@@ -27,6 +27,7 @@
       else if (k === 'kind') { if (!KINDS.includes(v)) v = 'rect'; }
       else if (k === 'align') { if (!['left', 'center', 'right'].includes(v)) continue; }
       else if (k === 'text') { if (typeof v !== 'string') return null; v = v.slice(0, 50000); }
+      else if (k === 'alt') { if (typeof v !== 'string' || !v) continue; v = v.slice(0, 500); }
       else if (k === 'asset') { if (typeof v !== 'string') return null; }
       else if (k === 'pts') { if (!Array.isArray(v) || v.length < 3 || v.length % 3 || !v.every(n => typeof n === 'number' && Math.abs(n) <= 1e7)) return null; v = v.map(r2); }
       else v = true;
@@ -115,7 +116,7 @@
         p.els.forEach((e, i) => {
           const key = keys[i], z = Z.get(key), under = cov && KB.overlap(KB.paintBounds(e), cov); if (under && KB.inside(KB.paintBounds(e), cov)) return; const core = KB.CORE.has(e.type); let v, was = pub.get(key);
           if (core && !under) { if (was && was.e === e && was.z === z && was.json) { used.add(key); if (was.a) { used.add(was.a); const s = asset(e.asset); if (s) ops[was.a] = s; } return; } v = R.clean(e); if (!v) return; }
-          else { const q = picture(key, e, dark, under ? cov : null, now), k = 'p' + key.slice(1); if (!q.src) return; ops[k] = q.src; used.add(k); v = { type: 'pic', x: Math.round((e.x + q.dx) * 10) / 10, y: Math.round((e.y + q.dy) * 10) / 10, w: q.w, h: q.h, asset: k }; }
+          else { const q = picture(key, e, dark, under ? cov : null, now), k = 'p' + key.slice(1); if (!q.src) return; ops[k] = q.src; used.add(k); v = { type: 'pic', x: Math.round((e.x + q.dx) * 10) / 10, y: Math.round((e.y + q.dy) * 10) / 10, w: q.w, h: q.h, asset: k }; /* pod zasłoną opisu nie wysyłamy, bo zdradzałby treść; bez opisu idzie sam rodzaj elementu */ if (!under) v.alt = String(e.alt || KB.L(KB.typeOf(e).name(e)).split(':')[0]).slice(0, 500); }
           let a = ''; if (v.type === 'image') { a = 'a:' + R.kid(v.asset); const s = asset(v.asset); if (s) ops[a] = s; used.add(a); v.asset = a; }
           v.z = z; if (e.by) v.by = e.by; if (e.locked || v.type === 'pic') v.locked = true; const json = JSON.stringify(v); used.add(key); if (!was || was.json !== json) els[key] = v; pub.set(key, { e, z, json, a });
         });

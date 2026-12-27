@@ -16,16 +16,18 @@ Błędy WCAG w axe przed i po poprawkach: 68 → 4. Liczone łącznie na 72 ekra
 - [x] Wskaźnik z klawiatury: na obszarze rysowania Enter go włącza, strzałki prowadzą, spacja przytrzymuje, więc da się rysować i przeciągać bez myszy (2.1.1, 2.5.7). Działa we wszystkich 10 tablicach
 - [x] Kafelki teł i kolory mają poprawny stan dla czytnika
 - [x] Dziewięć tablic przedmiotowych ma te same poprawki
+- [x] Klawiatura na dalszych ekranach: skrypt przeszedł klawiszem Tab 18 ekranów. Nigdzie się nie zaciął, a każdy element ma nazwę (2.1.1, 2.1.2, 4.1.2)
+- [x] Okna: Esc zamyka wszystkie sprawdzone okna (3) (2.1.2)
+- [x] „Tablica słowami” czyta stronę po kolei: co na niej jest i gdzie. Pismo odręczne zbiera w rysunki, a nauczyciel może dopisać opis (1.1.1). Opis trafia też do uczniów w pokoju, ale nie wtedy, gdy element jest pod zasłoną
 
 ## Do zrobienia
 
 - [ ] Test z NVDA i ręczny test klawiaturą.
-- [ ] Klawiatura na dalszych ekranach: skrypt sprawdził tylko ekran startowy i jedno okno.
 
 ## Znane ograniczenia
 
 - Kurtynę ustawia nauczyciel. Gdy zasłoni pasek narzędzi, przyciski pod nią są przykryte.
-- Nowe rysunki na tablicy nie mają opisu słowami.
+- Program nie odczytuje pisma odręcznego. Podaje, gdzie jest rysunek i ile ma kresek, a treść dopisuje nauczyciel.
 
 ## Zgłaszanie problemów
 
