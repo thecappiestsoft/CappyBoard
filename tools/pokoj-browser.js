@@ -30,6 +30,13 @@ const add = (t, ...e) => t.ev(`(()=>{const L=${J(e)}.map(e=>({id:KB.uid(),...e})
 const all = t => t.ev(`JSON.stringify(${RM}.doc.entries())+JSON.stringify(${RM}.state)`), n = (t, k) => t.until(`KB.app.els.length===${k}`), undo = t => t.ev(`document.querySelector('[data-u]').click()`), roles = (H, on) => H.ev(`KB.room.host.everyone(${on})`);
 
 const PARTS = {
+  async opisy(b) {
+    const H = await openHost(b, b.page('index.html')), link = await H.ev(RM + '.joinUrl'); await closeDlg(H); const G = await openGuest(b, link);
+    await add(H, box(100, 100, { alt: 'schemat liścia' }), box(700, 400, { alt: 'tajna odpowiedź' })); await n(G, 2); const alts = t => t.ev(`KB.app.els.map(e=>e.alt).filter(Boolean).sort().join()`);
+    ok(await alts(G) === 'schemat liścia,tajna odpowiedź', 'uczeń dostaje opisy elementów'); await G.ev(`document.querySelector('#words').click()`); ok(await G.ev(`document.querySelector('.words').innerText.includes('schemat liścia')&&!document.querySelector('.words input')`), 'uczeń czyta tablicę słowami, ale nie zmienia opisów'); await closeDlg(G);
+    await H.ev(`KB.app.toggleCover()`); await G.until(`${RM}.state.cover`); await wait(1800);
+    ok(!(await all(H)).includes('tajna odpowiedź') && !(await alts(G)).includes('tajna'), 'opis elementu pod zasłoną nie trafia do uczniów');
+  },
   async lekcja(b) {
     const H = await openHost(b, b.page('index.html')); await H.shot('nauczyciel-pokoj', 1280, 800); await H.shot('nauczyciel-pokoj-telefon', 375, 720, true); const link = await H.ev(RM + '.joinUrl'); ok(/#kr=.{8}\./.test(link) && await H.ev(`!!document.querySelector('.kr>div').shadowRoot.querySelector('.qr svg')`), 'nauczyciel: kod, link i QR'); await closeDlg(H); await H.shot('nauczyciel', 1280, 800);
     await add(H, box(100, 100), text(300, 100, 'Materiał nauczyciela')); const [a, c] = await Promise.all([openGuest(b, link), openGuest(b, link)]); await Promise.all([n(a, 2), n(c, 2)]); ok(true, 'uczeń, który dołączył później, ma całą tablicę');

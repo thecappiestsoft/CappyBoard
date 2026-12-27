@@ -86,6 +86,28 @@
     }) })); return any ? { ...doc, pages, assets } : doc;
   };
   KB.typeOf = e => Object.hasOwn(KB.types, e.type) ? KB.types[e.type] : unknown;
+  /* ---------- tablica słowami ---------- */
+  /* Kreski leżące blisko siebie tworzą jeden rysunek. Wynik: [{ els, name, alt, where }] w kolejności czytania. */
+  KB.words = page => {
+    const L = KB.L, G = [], S = [], gap = 40;
+    for (const e of page.els) {
+      if (e.type !== 'stroke' || e.hl) { G.push({ els: [e], b: KB.bounds(e) }); continue; }
+      let g = { els: [e], b: KB.bounds(e), s: 1 }; const near = S.filter(o => KB.overlap(KB.pad(o.b, gap), g.b));
+      for (const o of near) { g = { els: [...o.els, ...g.els], b: KB.union([o.b, g.b]), s: 1 }; S.splice(S.indexOf(o), 1); } S.push(g);
+    }
+    const all = [...G, ...S], F = KB.FRAME;
+    for (const g of all) {
+      const e = g.els[0], x = g.b.x + g.b.w / 2, y = g.b.y + g.b.h / 2, k = g.els.filter(o => o.alt).map(o => o.alt), ink = e.color && KB.INKS[e.color], n = g.els.length;
+      g.alt = [...new Set(k)].join('; ').slice(0, 500);
+      g.name = g.s ? L(`Rysunek lub pismo odręczne, kresek: ${n}|Drawing or handwriting, strokes: ${n}`) : e.type === 'text' ? L('Tekst|Text') + `: ${String(e.text).replace(/\s+/g, ' ').trim()}` : L(KB.typeOf(e).name(e)) + (e.type === 'shape' && ink && e.color !== 'ink' ? `, ${L('kolor|colour')} ${L(ink[2]).toLowerCase()}` : '');
+      const out = x < F.x || y < F.y || x > F.x + F.w || y > F.y + F.h, v = y < F.y + F.h / 3 ? 'u góry|top' : y > F.y + F.h * 2 / 3 ? 'na dole|bottom' : 'na środku|middle', q = x < F.x + F.w / 3 ? 'po lewej|left' : x > F.x + F.w * 2 / 3 ? 'po prawej|right' : 'pośrodku|centre';
+      g.where = out ? L('poza kartką|outside the page') : v[0] === 'n' && v[3] === 'ś' && q[3] === 'r' ? L('na środku|centre') : `${L(v)} ${L(q)}`;
+    }
+    /* wiersze: elementy na podobnej wysokości czytamy od lewej */
+    all.sort((a, b) => a.b.y - b.b.y); const rows = []; for (const g of all) { const m = g.b.y + Math.min(g.b.h, 120) / 2, r = rows.find(o => Math.abs(o.m - m) < 45); if (r) r.l.push(g); else rows.push({ m, l: [g] }); }
+    return rows.flatMap(r => r.l.sort((a, b) => a.b.x - b.b.x));
+  };
+  KB.wordsIntro = (page, i, n, G) => { const L = KB.L, t = page.bg && KB.BGS[page.bg.type]; return `${L('Strona|Page')} ${i + 1} ${L('z|of')} ${n}. ${L('Tło|Background')}: ${t ? L(t[0]).toLowerCase() : L('własne|custom')}. ` + (G.length ? `${L('Elementów|Elements')}: ${G.length}.` : L('Strona jest pusta.|This page is empty.')); };
   KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('CappyBoard:', e.type, err); } c.restore(); };
   /* o: { doc, page, view, W, H, bg, skip, els, k } – k to gęstość pikseli. */
   KB.paint = (c, o) => {
