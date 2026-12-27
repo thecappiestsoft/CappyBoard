@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappyBoard Języki – tablica do polskiego i języków obcych</title>
+<meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappyBoard Języki – tablica interaktywna w przeglądarce: rozbiór zdania, rozsypanka, luki, pary, karty słówek z nagraniem i nauka pisania. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#b02a78">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="../css/board.css">
+<link rel="stylesheet" href="../css/cappy-a11y.css">
 </head>
 <body>
   <div id="app"></div>
@@ -26,5 +28,6 @@
   <script src="tekst.js"></script>
   <script src="modul.js"></script>
   <script>KB.start({ id: 'jezyki', name: 'CappyBoard Języki|CappyBoard Languages', short: 'Języki|Languages', tagline: 'tablica do polskiego i języków obcych|a language learning board', accent: '#b02a78', accentDark: '#ff9fd0', icon: null, levels: true, fold: true, sw: '../sw.js', drawer: KapiJezyki.drawer });</script>
+<script src="../js/cappy-a11y.js"></script>
 </body>
 </html>

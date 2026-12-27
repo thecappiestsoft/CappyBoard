@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappyBoard Ekonomia – tablica do ekonomii i przedmiotów zawodowych</title>
+<meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappyBoard Ekonomia – tablica interaktywna w przeglądarce: arkusz z formułami i wykresem, popyt i podaż, odsetki, SWOT, Kanban i listy kontrolne. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#7a5200">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="../css/board.css">
+<link rel="stylesheet" href="../css/cappy-a11y.css">
   <style>
     .ek{padding:4px 12px 20px}.ek h2{font-size:1rem;margin:16px 0 8px}.ek section+section{border-top:1px solid var(--ln)}
     .ek .grid{display:grid;gap:6px}.ek .grid .b{justify-content:flex-start;text-align:left;padding:6px 12px}
@@ -38,5 +40,6 @@
   <script src="eko.js"></script>
   <script src="modul.js"></script>
   <script>KB.start({ id: 'ekonomia', name: 'CappyBoard Ekonomia|CappyBoard Economics', short: 'Ekonomia|Economics', tagline: 'tablica do ekonomii i przedmiotów zawodowych|a board for economics and vocational subjects', accent: '#7a5200', accentDark: '#e8b84a', icon: null, fold: true, levels: true, sw: '../sw.js', drawer: KapiEkonomia.drawer });</script>
+<script src="../js/cappy-a11y.js"></script>
 </body>
 </html>

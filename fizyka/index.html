@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappyBoard Fizyka – tablica do lekcji fizyki</title>
+<meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappyBoard Fizyka – tablica interaktywna w przeglądarce: wektory, obwody prądu stałego, symulacje rzutu, równi i wahadła, jednostki i stałe fizyczne. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#6a3bbd">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="../css/board.css">
+<link rel="stylesheet" href="../css/cappy-a11y.css">
 </head>
 <body>
   <div id="app"></div>
@@ -25,5 +27,6 @@
   <script src="fiz.js"></script>
   <script src="modul.js"></script>
   <script>KB.start({ id: 'fizyka', name: 'CappyBoard Fizyka|CappyBoard Physics', short: 'Fizyka|Physics', tagline: 'tablica do fizyki|a physics board', accent: '#6a3bbd', accentDark: '#c3a4ff', icon: null, levels: true, fold: true, sw: '../sw.js', drawer: KapiFizyka.drawer });</script>
+<script src="../js/cappy-a11y.js"></script>
 </body>
 </html>

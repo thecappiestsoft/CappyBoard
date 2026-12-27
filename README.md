@@ -62,3 +62,7 @@ Plik `geografia/kontury.js` powstał z danych Natural Earth (domena publiczna). 
 Granice są w polskim ujęciu Natural Earth. Skrypt zmienia w nich kilka miejsc: Wzgórza Golan należą do Syrii, a Sahara Zachodnia, Abyei, Trójkąt Ilemi i Lądolód Patagoński są osobnymi obszarami spornymi lub o nieustalonej granicy.
 
 Licencja MIT. © 2026 [CappySoft.pl](https://cappysoft.pl)
+
+## Dostępność
+
+Stan dostępności (WCAG 2.2 AA) opisuje [DOSTEPNOSC.md](DOSTEPNOSC.md).

@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappyBoard Matematyka – tablica do matematyki</title>
+<meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappyBoard Matematyka – tablica z przyrządami, geometrią dynamiczną, edytorem wzorów, wykresami funkcji z suwakami, kalkulatorem i statystyką. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#1d4fb8">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="../css/board.css">
+<link rel="stylesheet" href="../css/cappy-a11y.css">
 </head>
 <body>
   <div id="app"></div>
@@ -28,5 +30,6 @@
   <script src="przyrzady.js"></script>
   <script src="modul.js"></script>
   <script>KB.start({ id: 'matematyka', name: 'CappyBoard Matematyka|CappyBoard Math', tagline: 'tablica do matematyki|a maths board', accent: '#1d4fb8', accentDark: '#9cc4ff', icon: null, levels: true, fold: true, short: 'Matematyka|Math', sw: '../sw.js', drawer: KapiMatematyka.drawer });</script>
+<script src="../js/cappy-a11y.js"></script>
 </body>
 </html>
