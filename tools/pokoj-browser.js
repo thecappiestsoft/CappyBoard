@@ -31,7 +31,9 @@ const all = t => t.ev(`JSON.stringify(${RM}.doc.entries())+JSON.stringify(${RM}.
 
 const PARTS = {
   async opisy(b) {
-    const H = await openHost(b, b.page('index.html')), link = await H.ev(RM + '.joinUrl'); await closeDlg(H); const G = await openGuest(b, link);
+    const H = await openHost(b, b.page('index.html')), link = await H.ev(RM + '.joinUrl'); await closeDlg(H);
+    const kawa = t => t.ev(`document.querySelector('.kawa').getClientRects().length>0`), P = await b.tab(link); await P.until(`document.querySelector('.kr>div')`); ok(!await kawa(P), 'link do wsparcia jest ukryty już w oknie dołączania');
+    const G = await openGuest(b, link); ok(await kawa(H) && !await kawa(G), 'link do wsparcia widzi prowadzący, a uczeń nie'); await G.reload(); await G.until('KB.room.guest'); ok(!await kawa(G), 'po odświeżeniu uczeń nadal go nie widzi');
     await add(H, box(100, 100, { alt: 'schemat liścia' }), box(700, 400, { alt: 'tajna odpowiedź' })); await n(G, 2); const alts = t => t.ev(`KB.app.els.map(e=>e.alt).filter(Boolean).sort().join()`);
     ok(await alts(G) === 'schemat liścia,tajna odpowiedź', 'uczeń dostaje opisy elementów'); await G.ev(`document.querySelector('#words').click()`); ok(await G.ev(`document.querySelector('.words').innerText.includes('schemat liścia')&&!document.querySelector('.words input')`), 'uczeń czyta tablicę słowami, ale nie zmienia opisów'); await closeDlg(G);
     await H.ev(`KB.app.toggleCover()`); await G.until(`${RM}.state.cover`); await wait(1800);

@@ -26,7 +26,7 @@
     const ids = new Set(els().map(e => e.id)); let gone = false; for (const i of [...sel]) if (!ids.has(i)) { sel.delete(i); gone = true; } redraw(); if (gone) dockUI(); if (!guest) { if (APP.onchange) APP.onchange(KB.app); scheduleSave(); }
   }
   function reset(d) { finishEdit(); act = null; live = null; box = null; H.reset(d); pi = Math.min(pi, d.pages.length - 1); sel.clear(); redraw(); topUI(); dockUI(); pagesUI(); }
-  function setGuest(g) { const was = guest; guest = g; finishEdit(); if (g && !(g.can && was && was.can)) setTool(g.can ? 'pen' : 'hand'); build(); }
+  function setGuest(g) { const was = guest; guest = g; document.body.classList.toggle('uczen', !!g); finishEdit(); if (g && !(g.can && was && was.can)) setTool(g.can ? 'pen' : 'hand'); build(); }
   /* Element przedmiotowy wstawiany na środek widoku trafia w najbliższe wolne miejsce, a nie na inny element. */
   function place(e) {
     const b = KB.bounds(e), [mx, my] = toWorld(W / 2, Ht / 2), others = els().map(o => KB.pad(KB.bounds(o), 12)), free = (dx, dy) => !others.some(o => KB.overlap(o, { ...b, x: b.x + dx, y: b.y + dy }));
