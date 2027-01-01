@@ -208,7 +208,7 @@
     button: () => !KB.room.ready() ? null : btn('share', host ? 'Pokój otwarty|Room open' : 'Udostępnij lub dołącz|Share or join', dialog, { on: !!host, text: host ? String(room.online) : null }),
     async start() {
       A = KB.app; if (!KB.room.ready()) return; const link = K.parseJoin(location.hash);
-      if (link) { let me = null; try { me = JSON.parse(sessionStorage.getItem('kapiroom.me.kapiboard')); } catch { /* brak pamięci */ } if (me && me.code === link.code && await resume('resumeJoin', 0)) return; if (guest) return; const j = slot(), d = KB.dialog('Dołącz do tablicy|Join the board', j, { class: 'small' }); joinForm(j, d); return; }
+      if (link) { document.body.classList.add('uczen'); /* uczeń nie widzi prośby o wsparcie */ let me = null; try { me = JSON.parse(sessionStorage.getItem('kapiroom.me.kapiboard')); } catch { /* brak pamięci */ } if (me && me.code === link.code && await resume('resumeJoin', 0)) return; if (guest) return; const j = slot(), d = KB.dialog('Dołącz do tablicy|Join the board', j, { class: 'small' }); joinForm(j, d); return; }
       if (!await resume('resumeJoin', 0)) await resume('resumeHost', 0);
     }
   };
