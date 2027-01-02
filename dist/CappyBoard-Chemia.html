@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappyBoard Chemia – tablica do lekcji chemii</title>
+<link rel="canonical" href="https://app.cappysoft.pl/CappyBoard/chemia/">
+<style>.cs-o{display:inline-block;margin-left:.75em;padding:4px 0;color:inherit;text-decoration:underline}html[lang|=en] .cs-o>[lang=pl],html:not([lang|=en]) .cs-o>[lang=en]{display:none}</style>
 <meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappyBoard Chemia – tablica interaktywna w przeglądarce: układ okresowy, wzory, bilansowanie równań i obliczenia z krokami. Za darmo, bez konta, działa offline. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#0b6f7a">
@@ -112,12 +114,14 @@ th { position: relative; }
 .cover button { min-width: 24px; min-height: 24px; }
 /* wskaźnik z klawiatury */
 .a11y-wsk { position: fixed; z-index: 2147483000; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid #111; border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; pointer-events: none; } .a11y-wsk::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #111; box-shadow: 0 0 0 1px #fff; } .a11y-wsk.w { border-color: #c2185b; border-style: dashed; } .a11y-wsk[hidden] { display: none; }
+/* tablica słowami */
+.words ol { margin: 10px 0 0; padding-left: 28px; } .words li { margin: 0 0 14px; } .words li p { margin: 0 0 4px; overflow-wrap: anywhere; } .words .row { display: flex; gap: 8px; flex-wrap: wrap; } .words .b { border-color: var(--ln); } .words input { flex: 1 1 220px; min-width: 0; min-height: 36px; }
 
 </style>
 </head>
 <body>
   <div id="app"></div>
-  <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <footer class="foot"><span id="status" role="status" aria-live="polite"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a> <a class="cs-o" href="https://cappysoft.pl/2026/12/22/cappyboard-chemia/" target="_blank" rel="noopener"><span lang="pl">O aplikacji na CappySoft.pl</span><span lang="en">About this app on CappySoft.pl</span></a></span></footer>
   <script>
 /* CappyBoard – model dokumentu, geometria, historia, pliki. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (G) {
@@ -387,6 +391,28 @@ th { position: relative; }
     }) })); return any ? { ...doc, pages, assets } : doc;
   };
   KB.typeOf = e => Object.hasOwn(KB.types, e.type) ? KB.types[e.type] : unknown;
+  /* ---------- tablica słowami ---------- */
+  /* Kreski leżące blisko siebie tworzą jeden rysunek. Wynik: [{ els, name, alt, where }] w kolejności czytania. */
+  KB.words = page => {
+    const L = KB.L, G = [], S = [], gap = 40;
+    for (const e of page.els) {
+      if (e.type !== 'stroke' || e.hl) { G.push({ els: [e], b: KB.bounds(e) }); continue; }
+      let g = { els: [e], b: KB.bounds(e), s: 1 }; const near = S.filter(o => KB.overlap(KB.pad(o.b, gap), g.b));
+      for (const o of near) { g = { els: [...o.els, ...g.els], b: KB.union([o.b, g.b]), s: 1 }; S.splice(S.indexOf(o), 1); } S.push(g);
+    }
+    const all = [...G, ...S], F = KB.FRAME;
+    for (const g of all) {
+      const e = g.els[0], x = g.b.x + g.b.w / 2, y = g.b.y + g.b.h / 2, k = g.els.filter(o => o.alt).map(o => o.alt), ink = e.color && KB.INKS[e.color], n = g.els.length;
+      g.alt = [...new Set(k)].join('; ').slice(0, 500);
+      g.name = g.s ? L(`Rysunek lub pismo odręczne, kresek: ${n}|Drawing or handwriting, strokes: ${n}`) : e.type === 'text' ? L('Tekst|Text') + `: ${String(e.text).replace(/\s+/g, ' ').trim()}` : L(KB.typeOf(e).name(e)) + (e.type === 'shape' && ink && e.color !== 'ink' ? `, ${L('kolor|colour')} ${L(ink[2]).toLowerCase()}` : '');
+      const out = x < F.x || y < F.y || x > F.x + F.w || y > F.y + F.h, v = y < F.y + F.h / 3 ? 'u góry|top' : y > F.y + F.h * 2 / 3 ? 'na dole|bottom' : 'na środku|middle', q = x < F.x + F.w / 3 ? 'po lewej|left' : x > F.x + F.w * 2 / 3 ? 'po prawej|right' : 'pośrodku|centre';
+      g.where = out ? L('poza kartką|outside the page') : v[0] === 'n' && v[3] === 'ś' && q[3] === 'r' ? L('na środku|centre') : `${L(v)} ${L(q)}`;
+    }
+    /* wiersze: elementy na podobnej wysokości czytamy od lewej */
+    all.sort((a, b) => a.b.y - b.b.y); const rows = []; for (const g of all) { const m = g.b.y + Math.min(g.b.h, 120) / 2, r = rows.find(o => Math.abs(o.m - m) < 45); if (r) r.l.push(g); else rows.push({ m, l: [g] }); }
+    return rows.flatMap(r => r.l.sort((a, b) => a.b.x - b.b.x));
+  };
+  KB.wordsIntro = (page, i, n, G) => { const L = KB.L, t = page.bg && KB.BGS[page.bg.type]; return `${L('Strona|Page')} ${i + 1} ${L('z|of')} ${n}. ${L('Tło|Background')}: ${t ? L(t[0]).toLowerCase() : L('własne|custom')}. ` + (G.length ? `${L('Elementów|Elements')}: ${G.length}.` : L('Strona jest pusta.|This page is empty.')); };
   KB.paintEl = (c, e, env) => { const [x, y] = KB.center(e); c.save(); c.translate(x, y); if (e.rot) c.rotate(e.rot); if (e.opacity != null) c.globalAlpha *= e.opacity; try { KB.typeOf(e).draw(c, e, env); } catch (err) { console.error('CappyBoard:', e.type, err); } c.restore(); };
   /* o: { doc, page, view, W, H, bg, skip, els, k } – k to gęstość pikseli. */
   KB.paint = (c, o) => {
@@ -1582,7 +1608,7 @@ return {
 
   /* ---------- część bez przeglądarki (testy: tools/test-pokoj.js) ---------- */
   const ID = /^[\w-]{1,80}$/, HEX = /^#[0-9a-f]{6}$/i, KINDS = ['rect', 'ellipse', 'triangle', 'diamond', 'star', 'line', 'arrow'];
-  const POS = ['x', 'y', 'w', 'h', 'rot', 'opacity'], FIELDS = R.FIELDS = { stroke: [...POS, 'color', 'size', 'hl', 'bw', 'bh', 'pts'], shape: [...POS, 'kind', 'color', 'size', 'fill'], text: [...POS, 'text', 'color', 'size', 'bold', 'italic', 'align', 'wrap'], image: [...POS, 'asset'], pic: [...POS, 'asset'] };
+  const POS = ['x', 'y', 'w', 'h', 'rot', 'opacity', 'alt'], FIELDS = R.FIELDS = { stroke: [...POS, 'color', 'size', 'hl', 'bw', 'bh', 'pts'], shape: [...POS, 'kind', 'color', 'size', 'fill'], text: [...POS, 'text', 'color', 'size', 'bold', 'italic', 'align', 'wrap'], image: [...POS, 'asset'], pic: [...POS, 'asset'] };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), r2 = v => Math.round(v * 100) / 100, NUM = { x: 1e7, y: 1e7, w: 1e7, h: 1e7, bw: 1e7, bh: 1e7, rot: 1e3 };
   /** nazwa bezpieczna w kluczu; nietypowe nazwy z cudzych plików zamienia na skrót */
   R.kid = id => { if (ID.test(id)) return id; let a = 5381, b = 52711; for (const c of String(id)) { a = (a * 33 ^ c.codePointAt(0)) >>> 0; b = (b * 31 + c.codePointAt(0)) >>> 0; } return 'h-' + a.toString(36) + b.toString(36); };
@@ -1598,6 +1624,7 @@ return {
       else if (k === 'kind') { if (!KINDS.includes(v)) v = 'rect'; }
       else if (k === 'align') { if (!['left', 'center', 'right'].includes(v)) continue; }
       else if (k === 'text') { if (typeof v !== 'string') return null; v = v.slice(0, 50000); }
+      else if (k === 'alt') { if (typeof v !== 'string' || !v) continue; v = v.slice(0, 500); }
       else if (k === 'asset') { if (typeof v !== 'string') return null; }
       else if (k === 'pts') { if (!Array.isArray(v) || v.length < 3 || v.length % 3 || !v.every(n => typeof n === 'number' && Math.abs(n) <= 1e7)) return null; v = v.map(r2); }
       else v = true;
@@ -1686,7 +1713,7 @@ return {
         p.els.forEach((e, i) => {
           const key = keys[i], z = Z.get(key), under = cov && KB.overlap(KB.paintBounds(e), cov); if (under && KB.inside(KB.paintBounds(e), cov)) return; const core = KB.CORE.has(e.type); let v, was = pub.get(key);
           if (core && !under) { if (was && was.e === e && was.z === z && was.json) { used.add(key); if (was.a) { used.add(was.a); const s = asset(e.asset); if (s) ops[was.a] = s; } return; } v = R.clean(e); if (!v) return; }
-          else { const q = picture(key, e, dark, under ? cov : null, now), k = 'p' + key.slice(1); if (!q.src) return; ops[k] = q.src; used.add(k); v = { type: 'pic', x: Math.round((e.x + q.dx) * 10) / 10, y: Math.round((e.y + q.dy) * 10) / 10, w: q.w, h: q.h, asset: k }; }
+          else { const q = picture(key, e, dark, under ? cov : null, now), k = 'p' + key.slice(1); if (!q.src) return; ops[k] = q.src; used.add(k); v = { type: 'pic', x: Math.round((e.x + q.dx) * 10) / 10, y: Math.round((e.y + q.dy) * 10) / 10, w: q.w, h: q.h, asset: k }; /* pod zasłoną opisu nie wysyłamy, bo zdradzałby treść; bez opisu idzie sam rodzaj elementu */ if (!under) v.alt = String(e.alt || KB.L(KB.typeOf(e).name(e)).split(':')[0]).slice(0, 500); }
           let a = ''; if (v.type === 'image') { a = 'a:' + R.kid(v.asset); const s = asset(v.asset); if (s) ops[a] = s; used.add(a); v.asset = a; }
           v.z = z; if (e.by) v.by = e.by; if (e.locked || v.type === 'pic') v.locked = true; const json = JSON.stringify(v); used.add(key); if (!was || was.json !== json) els[key] = v; pub.set(key, { e, z, json, a });
         });
@@ -2037,7 +2064,7 @@ return {
   function goPage(i, sync) { if (!sync) S('moved'); if (i < 0 || i >= doc().pages.length || i === pi) return; finishEdit(); pi = i; sel.clear(); if (presenting) views.set(page().id, fitView(KB.pageArea(page()))); redraw(); dockUI(); pagesUI(); ov.style.background = ''; }
   function addPage() { finishEdit(); const p = KB.newPage({ ...page().bg }), a = doc().pages.slice(); a.splice(pi + 1, 0, p); commit({ ...doc(), pages: a }); goPage(pi + 1); }
   function zoomUI() { const z = $('#zoom'); if (z) z.textContent = Math.round(view().z * 100) + '%'; }
-  function pagesUI() { const p = $('.pages'); if (!p) return; const n = doc().pages.length; p.replaceChildren(btn('prev', 'Poprzednia strona|Previous page', () => goPage(pi - 1), { disabled: pi === 0 }), h('span', { class: 'n' }, `${L('Strona|Page')} ${pi + 1} ${L('z|of')} ${n}`), btn('next', 'Następna strona|Next page', () => goPage(pi + 1), { disabled: pi === n - 1 }), ...guest ? [] : [btn('plus', 'Dodaj stronę|Add page', addPage), btn('pages', 'Wszystkie strony|All pages', pagesDialog)], h('span', { class: 'sp' }), btn('minus', 'Pomniejsz|Zoom out', () => zoomAt(W / 2, Ht / 2, 1 / 1.25), { class: 'opt' }), h('span', { class: 'n opt', id: 'zoom' }), btn('plus', 'Powiększ|Zoom in', () => zoomAt(W / 2, Ht / 2, 1.25), { class: 'opt' }), btn('fit', 'Pokaż całość|Fit to screen', fitAll, { key: 'F' })); zoomUI(); }
+  function pagesUI() { const p = $('.pages'); if (!p) return; const n = doc().pages.length; p.replaceChildren(btn('prev', 'Poprzednia strona|Previous page', () => goPage(pi - 1), { disabled: pi === 0 }), h('span', { class: 'n' }, `${L('Strona|Page')} ${pi + 1} ${L('z|of')} ${n}`), btn('next', 'Następna strona|Next page', () => goPage(pi + 1), { disabled: pi === n - 1 }), ...guest ? [] : [btn('plus', 'Dodaj stronę|Add page', addPage), btn('pages', 'Wszystkie strony|All pages', pagesDialog)], Object.assign(btn('text', 'Tablica słowami|Board in words', elementsDialog), { id: 'words' }), h('span', { class: 'sp' }), btn('minus', 'Pomniejsz|Zoom out', () => zoomAt(W / 2, Ht / 2, 1 / 1.25), { class: 'opt' }), h('span', { class: 'n opt', id: 'zoom' }), btn('plus', 'Powiększ|Zoom in', () => zoomAt(W / 2, Ht / 2, 1.25), { class: 'opt' }), btn('fit', 'Pokaż całość|Fit to screen', fitAll, { key: 'F' })); zoomUI(); }
   function drawerUI() { const old = $('.drawer'); if (old) old.remove(); if (!APP.drawer || guest) return; const mini = APP.fold && (set.mini ?? innerWidth <= 640), t = L(mini ? 'Rozwiń narzędzia|Expand tools' : 'Zwiń narzędzia|Collapse tools'); $('#app').append(h('aside', { class: 'drawer' + (mini ? ' mini' : ''), 'aria-label': L(APP.name) }, APP.fold && h('button', { type: 'button', class: 'b fold', title: t, 'aria-label': t, 'aria-expanded': String(!mini), onclick: () => { set.mini = !mini; keep(); drawerUI(); $('.fold').focus(); } }, h('span', {}, L(APP.short || APP.name)), KB.icon(mini ? 'prev' : 'next')), !mini && APP.drawer(KB.app))); }
 
   /* ---------- okna ---------- */
@@ -2075,9 +2102,21 @@ return {
     const d = KB.dialog('Menu|Menu', []), go = (icon, t, f) => h('button', { type: 'button', class: 'b', onclick: () => { d.close(); f(); } }, KB.icon(icon), L(t));
     d.querySelector('.body').append(h('div', { class: 'cols' }, h('div', { class: 'menu' }, h('h3', {}, L('Plik|File')), go('plus', 'Nowa tablica|New board', newDoc), go('pages', 'Moje tablice|My boards', listDialog), KB.room && KB.room.ready() && go('share', 'Udostępnij lub dołącz|Share or join', KB.room.dialog), go('front', 'Otwórz plik|Open file', async () => openFile(await KB.pickFile('.cappyboard,.kapiboard,.json'))), go('back', 'Zapisz do pliku|Save to file', saveFile), go('image', 'Eksport PNG|Export PNG', () => exportDialog('png')), go('copy', 'Drukuj lub zapisz PDF|Print or save PDF', () => exportDialog('pdf'))),
       h('div', {}, h('h3', {}, L('Ustawienia|Settings')), h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: set.big, onchange: e => { set.big = e.target.checked; if (set.big) { set.size = Math.max(set.size, 7); set.tsize = Math.max(set.tsize, 40); } else { set.size = 4; set.tsize = 28; } keep(); applyLook(); dockUI(); } }), L('Tryb tablicy szkolnej (duże przyciski)|Classroom mode (large buttons)')), h('p', {}, L('Wygląd|Theme')), KB.seg('Wygląd|Theme', { auto: 'Jak w systemie|System', light: 'Jasny|Light', dark: 'Ciemny|Dark' }, set.theme, v => { set.theme = v; keep(); applyLook(); topUI(); }), h('p', {}, L('Pasek narzędzi|Toolbar')), KB.seg('Pasek narzędzi|Toolbar', { left: 'Po lewej|Left', right: 'Po prawej|Right' }, set.side, v => { set.side = v; keep(); applyLook(); }), h('p', {}, L('Język|Language')), KB.seg('Język|Language', { pl: 'Polski', en: 'English' }, KB.lang, v => { d.close(); setLang(v); }),
-        h('div', { class: 'menu', style: 'margin-top:14px' }, go('select', 'Lista elementów|List of elements', elementsDialog), go('text', 'Pomoc i skróty|Help and shortcuts', help)))), series());
+        h('div', { class: 'menu', style: 'margin-top:14px' }, go('select', 'Tablica słowami|Board in words', elementsDialog), go('text', 'Pomoc i skróty|Help and shortcuts', help)))), series());
   }
-  function elementsDialog() { const s = els(), d = KB.dialog('Elementy na stronie|Elements on this page', s.length ? h('div', { class: 'menu' }, s.map((e, i) => h('button', { type: 'button', class: 'b', onclick: () => { d.close(); setTool('select'); select([e.id]); const b = KB.bounds(e), v = view(); if (!KB.overlap(b, { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z })) setView({ z: v.z, x: b.x + b.w / 2 - W / v.z / 2, y: b.y + b.h / 2 - Ht / v.z / 2 }); ov.focus(); } }, `${i + 1}. ${L(KB.typeOf(e).name(e))}`))) : h('p', {}, L('Strona jest pusta.|This page is empty.'))); }
+  /* Tablica słowami (WCAG 1.1.1): treść w kolejności czytania, pismo odręczne zebrane w rysunki, własny opis (pole alt elementu). */
+  function elementsDialog() {
+    finishEdit(); const box = h('div', { class: 'words' }), d = KB.dialog('Tablica słowami|Board in words', box, { onclose: () => { if (document.activeElement === document.body || !document.activeElement) $('#words')?.focus(); } }), can = !guest;
+    const show = ids => { d.close(); setTool('select'); select(ids); const b = KB.union(els().filter(e => ids.includes(e.id)).map(KB.bounds)), v = view(); if (b && !KB.overlap(b, { x: v.x, y: v.y, w: W / v.z, h: Ht / v.z })) setView({ z: v.z, x: b.x + b.w / 2 - W / v.z / 2, y: b.y + b.h / 2 - Ht / v.z / 2 }); ov.focus(); };
+    const save = (g, t) => { const id = new Set(g.els.map(e => e.id)), first = g.els[0].id; commit(withEls(els().map(e => { if (!id.has(e.id) || (e.alt || '') === (e.id === first ? t : '')) return e; const { alt, ...o } = e; return e.id === first && t ? { ...o, alt: t } : o; }))); };
+    const line = g => [h('b', {}, g.name), g.alt ? `: ${g.alt}` : '', ` (${g.where})`];
+    const fill = () => {
+      const G = KB.words(page()); box.replaceChildren(h('p', {}, KB.wordsIntro(page(), pi, doc().pages.length, G)), ...G.length ? [h('ol', {}, G.map((g, i) => {
+        const p = h('p', {}, line(g)), inp = can && g.els[0].type !== 'text' && h('input', { value: g.alt, maxlength: '500', 'aria-label': `${L('Opis|Description')} ${i + 1}: ${g.name}`, placeholder: L('Dodaj opis, np. „rysunek liścia z podpisami”|Add a description, e.g. “drawing of a labelled leaf”'), onchange: e => { g.alt = e.target.value.trim(); save(g, g.alt); p.replaceChildren(...line(g).filter(Boolean)); KB.toast('Zapisano opis.|Description saved.'); } });
+        return h('li', {}, p, h('div', { class: 'row' }, inp, (!guest || guest.can) && h('button', { type: 'button', class: 'b', 'aria-label': `${L('Zaznacz|Select')} ${i + 1}: ${g.name}`, onclick: () => show(g.els.map(e => e.id)) }, L('Zaznacz|Select')))); }))] : []);
+    };
+    fill();
+  }
   async function listDialog() {
     await flush(); const box = h('div', { class: 'tiles' }), d = KB.dialog('Moje tablice|My boards', [h('p', {}, L('Zapisane tylko w tej przeglądarce. Ważne prace zapisz też do pliku.|Stored only in this browser. Save important work to a file too.')), box]);
     const fill = async () => { let l; try { l = await KB.store.list(); } catch { l = []; } box.replaceChildren(...l.map(m => h('div', { class: 'card' }, h('button', { type: 'button', class: 'tile', 'aria-checked': String(m.id === doc().id), onclick: async () => { try { const x = await KB.store.load(m.id); if (x) openDoc(KB.parse(JSON.stringify(x)), true); d.close(); } catch (e) { fail(e); } } }, m.thumb ? h('img', { src: m.thumb, alt: '' }) : h('canvas'), h('b', {}, m.title || L('Bez nazwy|Untitled')), new Date(m.updatedAt).toLocaleString(KB.lang)), m.id !== doc().id && btn('trash', 'Usuń|Delete', async () => { if (await KB.ask('Usunąć tablicę?|Delete this board?', 'Tej operacji nie można cofnąć.|This cannot be undone.', 'Usuń|Delete', true)) { await KB.store.remove(m.id); fill(); } })))); if (!l.length) box.replaceChildren(L('Brak zapisanych tablic.|No saved boards.')); }; fill();
@@ -2137,7 +2176,7 @@ return {
   function build() {
     document.title = `${L(APP.name)} – ${L(APP.tagline || 'prosta tablica do lekcji|a simple board for lessons')}`; applyLook(); const app = $('#app'), t0 = $('.timer'), c0 = $('.cover'); if (c0) c0.remove(); if (t0) toggleTimer();
     if (!main) { main = h('canvas', { 'aria-hidden': 'true' }); ov = h('canvas', { id: 'ov', tabindex: '0', role: 'application' }); mc = main.getContext('2d'); oc = ov.getContext('2d'); stage = h('main', { class: 'stage' }, main, ov, h('div', { class: 'dock', role: 'toolbar' }), h('div', { id: 'toast', role: 'status' })); app.append(h('header', { class: 'top' }), h('nav', { class: 'tools' }), stage, h('nav', { class: 'pages' })); }
-    ov.setAttribute('aria-label', L('Tablica. Naciśnij F5, aby prezentować, lub otwórz Menu, aby zobaczyć listę elementów i skróty.|Board. Press F5 to present, or open the Menu for a list of elements and shortcuts.')); $('.tools').setAttribute('aria-label', L('Narzędzia|Tools')); $('.dock').setAttribute('aria-label', L('Opcje narzędzia|Tool options')); $('.pages').setAttribute('aria-label', L('Strony i widok|Pages and view')); topUI(); toolsUI(); dockUI(); pagesUI(); drawerUI(); status('Gotowe|Ready'); redraw();
+    ov.setAttribute('aria-label', L('Tablica. Naciśnij F5, aby prezentować, lub otwórz Menu, aby zobaczyć skróty. Treść czyta przycisk „Tablica słowami”.|Board. Press F5 to present, or open the Menu for shortcuts. The “Board in words” button reads out the content.')); $('.tools').setAttribute('aria-label', L('Narzędzia|Tools')); $('.dock').setAttribute('aria-label', L('Opcje narzędzia|Tool options')); $('.pages').setAttribute('aria-label', L('Strony i widok|Pages and view')); topUI(); toolsUI(); dockUI(); pagesUI(); drawerUI(); status('Gotowe|Ready'); redraw();
   }
   KB.start = async cfg => {
     APP = Object.assign({ id: 'board', name: 'CappyBoard', accent: '#1f5c45', accentDark: '#7fd6b0' }, cfg); const fresh = KB.newDoc; KB.newDoc = t => { const d = fresh(t); if (APP.id !== 'board') d.modules = ['core', APP.id]; return d; }; H = new KB.History(KB.newDoc());
